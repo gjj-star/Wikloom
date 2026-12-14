@@ -174,8 +174,8 @@
             <ul class="hero-facts" aria-label="核心规格">
               <li><strong>纯本地原件</strong><span>Markdown + frontmatter</span></li>
               <li><strong>15.5 MB</strong><span>Tauri 2 / WebView2 原生壳</span></li>
-              <li><strong>24 套模式</strong><span>自带 CLI / Ollama 引擎</span></li>
-              <li><strong>108 项测试</strong><span>Vitest + Rust 自动化覆盖</span></li>
+              <li><strong>24 模式 + 9 改写</strong><span>多模式融合 · 自带 CLI / Ollama</span></li>
+              <li><strong>113 项测试</strong><span>Vitest + Rust 自动化覆盖</span></li>
             </ul>
           </div>
 
@@ -185,24 +185,24 @@
               <button type="button" role="tab" aria-selected="true" class="stage-tab is-active" data-stage-tab="reading">
                 阅读与反链
               </button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage-tab="link">
-                选词建链预览
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage-tab="modepicker">
+                多模式融合建链
               </button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage-tab="editing">
-                CodeMirror 编辑
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage-tab="submenu">
+                右键快捷动作
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage-tab="inline">
+                9 宫格 AI 改写
               </button>
               <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage-tab="graph">
                 全库关系图
-              </button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage-tab="clipper">
-                网页剪藏
               </button>
             </div>
 
             <div class="window-frame">
               <div class="window-chrome">
                 <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="window-title" id="stageWindowTitle">Wikloom — 编辑器与阅读态 · 暖纸阅读与反链抽屉</span>
+                <span class="window-title" id="stageWindowTitle">Wikloom — RPA 基础 · 暖纸阅读与双向反链抽屉</span>
                 <span class="window-kbd" id="stageWindowKbd"><kbd>Ctrl</kbd> <kbd>E</kbd> 切换编辑</span>
               </div>
               <button
@@ -215,15 +215,15 @@
                 <img
                   id="stageImg"
                   src="./assets/screen-reading-light.webp"
-                  alt="Wikloom 桌面端界面：三栏暖纸阅读态与右侧反向链接抽屉"
-                  width="1440"
-                  height="900"
+                  alt="Wikloom 桌面端界面：RPA 基础三栏暖纸阅读态与右侧 3 条双向反向链接抽屉"
+                  width="1280"
+                  height="820"
                 />
                 <span class="zoom-hint" aria-hidden="true">点击放大</span>
               </button>
               <div class="window-caption">
                 <p id="stageCaption">
-                  默认阅读态专注排版与跳转，右侧反链抽屉同时聚合显式「引用」与正文「提及」，栏间分隔条支持实时拖宽与双击复位。
+                  真实《RPA 基础》知识库截图：选中「非侵入式」与补全断链后自动织出双向引用网络，右侧反链抽屉实时高亮每一处上下文来源。
                 </p>
               </div>
             </div>
@@ -300,38 +300,38 @@
             </p>
           </div>
 
-          <!-- 可交互选词建链体验台 -->
+          <!-- 可交互选词建链体验台（真实 RPA 基础笔记案例） -->
           <div class="loom-demo reveal" id="loomDemo">
             <div class="loom-pane loom-source">
               <div class="loom-pane-bar">
-                <span class="loom-breadcrumb">我的知识库 / <strong>理解递归.md</strong></span>
-                <span class="loom-badge" id="demoBacklinkCount">反链引用 · 1</span>
+                <span class="loom-breadcrumb">rpa-test-vault / <strong>RPA 基础.md</strong></span>
+                <span class="loom-badge" id="demoBacklinkCount">反链引用 · 0</span>
               </div>
 
               <div class="loom-article">
-                <h4>理解递归</h4>
-                <p class="loom-meta">点击下方高亮词条，体验原位创建双链笔记（已建链词条可悬停预览）：</p>
+                <h4>RPA 基础（机器人流程自动化）</h4>
+                <p class="loom-meta">点击下方真实笔记中的高亮术语，体验携带原文语境生成并原位建链（已建链词条可悬停预览）：</p>
                 <p class="loom-body" id="demoParagraph">
-                  递归并不是神秘的魔法，它只是把大问题交给规模更小的自己。每当函数调用自身，运行时都会把当前现场压进
-                  <span class="demo-term-slot" data-term="callstack">
-                    <button type="button" class="demo-phrase is-selected" data-pick="callstack">调用栈</button>
+                  RPA 最大的核心特征是
+                  <span class="demo-term-slot" data-term="nonintrusive">
+                    <button type="button" class="demo-phrase is-selected" data-pick="nonintrusive">非侵入式</button>
                   </span>
-                  ，直到触发明确的
-                  <span class="demo-term-slot" data-term="basecase">
-                    <button type="button" class="demo-phrase" data-pick="basecase">基准情形</button>
+                  ：不改造、不依赖被操作系统的接口，直接在 UI 层模拟人工点击与录入，特别适合无 API 的老旧财务或 ERP 系统。但传统 RPA 属于死规则、UI 一改版即失效；引入大模型与视觉理解的
+                  <span class="demo-term-slot" data-term="agentic">
+                    <button type="button" class="demo-phrase" data-pick="agentic">Agentic RPA 智能体流程自动化</button>
                   </span>
-                  才逐层返回结果。如果递归调用恰好出现在函数最后一步，编译器甚至可以通过
-                  <span class="demo-term-slot" data-term="tailrec">
-                    <button type="button" class="demo-phrase" data-pick="tailrec">尾递归优化</button>
+                  能处理非结构化单据与异常自愈。在企业生产环境中，还需借助
+                  <span class="demo-term-slot" data-term="workflow">
+                    <button type="button" class="demo-phrase" data-pick="workflow">工作流对接机制</button>
                   </span>
-                  复用同一栈帧，避免栈溢出。
+                  通过 Webhook、消息队列与幂等对账把机器人稳健接入上游业务系统。
                 </p>
 
                 <!-- 悬停卡片演示 -->
                 <div class="demo-hover-popover" id="demoPopover" hidden>
                   <div class="demo-popover-head">
-                    <strong id="demoPopoverTitle">调用栈</strong>
-                    <span class="demo-popover-tags" id="demoPopoverTags">#AI #建链</span>
+                    <strong id="demoPopoverTitle">非侵入式</strong>
+                    <span class="demo-popover-tags" id="demoPopoverTags">#rpa #ui-automation #api</span>
                   </div>
                   <p id="demoPopoverExcerpt"></p>
                   <span class="demo-popover-foot">悬停 350ms 预览 · 点击直达原笔记</span>
@@ -339,7 +339,7 @@
               </div>
 
               <div class="loom-source-foot">
-                <span class="loom-status" id="demoStatus">已选中「调用栈」——在右侧选择模式并生成双链笔记。</span>
+                <span class="loom-status" id="demoStatus">已选中「非侵入式」——自动携带《RPA 基础》上下文，在右侧选风格预览并建链。</span>
                 <button type="button" class="btn-link" id="demoUndoBtn" hidden>
                   <kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销该链接
                 </button>
@@ -349,24 +349,24 @@
             <div class="loom-pane loom-dialog">
               <div class="loom-pane-bar">
                 <span class="loom-dialog-title">创建双链笔记</span>
-                <span class="loom-provider-pill">本地 CLI / Ollama · 预览后写入</span>
+                <span class="loom-provider-pill">Claude Code · 携带原文语境 · 预览后写入</span>
               </div>
 
               <div class="loom-dialog-body">
                 <div class="loom-field">
-                  <span class="loom-label">当前选词（将写入目标文件）</span>
+                  <span class="loom-label">目标笔记标题（可自由改名，保存自动防重名）</span>
                   <div class="loom-target-row">
-                    <code class="loom-file-pill" id="demoFilePath">调用栈.md</code>
-                    <span class="loom-meta-chip" id="demoSourceTag">source_note: 理解递归</span>
+                    <code class="loom-file-pill" id="demoFilePath">非侵入式.md</code>
+                    <span class="loom-meta-chip" id="demoSourceTag">上下文：RPA 基础</span>
                   </div>
                 </div>
 
                 <div class="loom-field">
-                  <span class="loom-label">学习模式（内置 24 套提示词，节选 3 套体验）</span>
+                  <span class="loom-label">学习模式（22 种卡片支持分类筛选、搜索与多模式融合）</span>
                   <div class="loom-modes" role="radiogroup" aria-label="选择学习模式">
-                    <button type="button" role="radio" aria-checked="true" class="mode-pill is-active" data-mode="feynman">费曼教学</button>
-                    <button type="button" role="radio" aria-checked="false" class="mode-pill" data-mode="card">概念速卡</button>
-                    <button type="button" role="radio" aria-checked="false" class="mode-pill" data-mode="socratic">苏格拉底追问</button>
+                    <button type="button" role="radio" aria-checked="true" class="mode-pill is-active" data-mode="blend">费曼 + 对比融合</button>
+                    <button type="button" role="radio" aria-checked="false" class="mode-pill" data-mode="feynman">费曼教学</button>
+                    <button type="button" role="radio" aria-checked="false" class="mode-pill" data-mode="howto">操作指南</button>
                   </div>
                 </div>
 
@@ -377,7 +377,7 @@
 
                 <div class="loom-dialog-actions">
                   <button type="button" class="btn btn-primary" id="demoCommitBtn">
-                    创建并插入 [[调用栈]]
+                    创建并插入 [[非侵入式]]
                   </button>
                   <button type="button" class="btn btn-ghost btn-sm" id="demoResetBtn">
                     重置演示
@@ -391,22 +391,22 @@
             <li class="reveal">
               <span class="step-idx">01</span>
               <h4>阅读或编辑态随时选词</h4>
-              <p>阅读态右键直接定位回源码，智能跳过 URL、代码与 <code>[[目标|别名]]</code> 隐藏段，同名多处只改选中那一处。</p>
+              <p>阅读态右键直接定位回源码，智能跳过 URL、代码与 <code>[[目标|别名]]</code> 隐藏段，同时自动截取选区前后 2000 字作为语境。</p>
             </li>
             <li class="reveal">
               <span class="step-idx">02</span>
-              <h4>24 种模式 + 自定义模板</h4>
-              <p>费曼讲解、概念卡、类比拆解、心智模型等 24 套模式开箱即用，也可按自己的学习习惯增改自定义模式。</p>
+              <h4>图标卡片 + 分类搜索 + 多模式融合</h4>
+              <p>22 种新建模式按「理解入门 / 深度思辨 / 复习巩固 / 实战结构」分类配图标说明，可叠加 2–3 种风格融合生成，并支持补充要求。</p>
             </li>
             <li class="reveal">
               <span class="step-idx">03</span>
-              <h4>先预览，确认再落盘</h4>
-              <p>写入前清晰展示目标标题、标签与正文开头；已有同名笔记时可选择「复用已有」或「新建并加序号」。</p>
+              <h4>先预览 Callout，再决定是否改原文</h4>
+              <p>原生渲染 Obsidian Callout 与折叠答案卡；确认时可选「创建并插入双链」或「仅保存笔记」，重名自动提醒复用或加序号。</p>
             </li>
             <li class="reveal">
               <span class="step-idx">04</span>
-              <h4>事务回写，可安全撤销</h4>
-              <p>通过 CodeMirror 事务替换为 <code>[[标题]]</code>，按 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 可撤销链接，新创建的笔记文件不会误删。</p>
+              <h4>事务回写 + 整篇 AI 复盘出题</h4>
+              <p>原位替换为 <code>[[双链]]</code> 且随时 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销；读完还可在顶栏一键触发「AI 复盘」，在末尾追加分层复习题与折叠答案。</p>
             </li>
           </ol>
         </div>
@@ -484,15 +484,15 @@
               </div>
             </article>
 
-            <!-- 卡片 2：链接预览与断链补建 -->
+            <!-- 卡片 2：Obsidian Callout 与断链补全 -->
             <article class="bento-card reveal">
-              <span class="card-kicker">v0.4.1 · 悬停即见上下文</span>
-              <h3>链接悬停预览与断链一键补建</h3>
+              <span class="card-kicker">真实实测 · Obsidian Callout & 反链</span>
+              <h3>断链一键补全，Callout 与反链联动</h3>
               <p>
-                阅读态或反链抽屉里悬停 350ms 即可浮现摘要卡片，展示标签、更新时间与 200 字纯文本摘要；遇到尚未创建的断链，可直接新建空白笔记或调用 AI 补全。
+                悬停 350ms 即可预览已有笔记摘要；遇到尚未创建的 <code>[[Agentic RPA 智能体流程自动化]]</code> 断链可直接调用本地 AI 补全，并原生渲染 <code>[!info]</code>、<code>[!tip]</code> 与可折叠 <code>[!hint]-</code> 答案卡。
               </p>
-              <button type="button" class="card-shot-btn" data-zoom-src="./assets/screen-hover-card.webp" data-zoom-alt="链接悬停 350ms 浮现预览卡片">
-                <img src="./assets/screen-hover-card.webp" alt="链接悬停预览卡片截图" loading="lazy" />
+              <button type="button" class="card-shot-btn" data-zoom-src="./assets/screen-agentic-rpa.webp" data-zoom-alt="由断链用 Claude Code 生成的《Agentic RPA 智能体流程自动化》与 3 条实时反向链接">
+                <img src="./assets/screen-agentic-rpa.webp" alt="Agentic RPA 笔记与 Obsidian Callout 及双向反链截图" loading="lazy" />
               </button>
             </article>
 
@@ -508,20 +508,16 @@
               </button>
             </article>
 
-            <!-- 卡片 4：自带 AI -->
+            <!-- 卡片 4：自带 AI 与 9 宫格快捷改写 -->
             <article class="bento-card reveal">
-              <span class="card-kicker">M3 · BYO AI Engine</span>
-              <h3>接入你手边的 AI，不绑任何云订阅</h3>
+              <span class="card-kicker">AI 学习套件 · BYO Engine</span>
+              <h3>9 宫格中文图标快捷改写与整篇复盘</h3>
               <p>
-                原生支持 <strong>Claude Code</strong>、<strong>Codex</strong>、<strong>Gemini CLI</strong>、本地 <strong>Ollama</strong> 与自定义 CLI，设置页一键检测、测试与随时取消。还内置 9 个编辑器选区内联动作（精简、扩写、改写等）。
+                原生接入 <strong>Claude Code</strong>、<strong>Codex</strong>、<strong>Gemini CLI</strong>、本地 <strong>Ollama</strong> 与自定义 CLI。选中句子右键即可直达 9 种带图标与「替换/下方」标示的快捷动作（展开、精简、补实例、生成 Mermaid 流程图、转代码等），全部先预览再写入；还可一键为整篇笔记生成复习题与主动回忆挖空练习。
               </p>
-              <div class="chip-row">
-                <span class="chip">Claude Code</span>
-                <span class="chip">Codex</span>
-                <span class="chip">Gemini CLI</span>
-                <span class="chip">Ollama</span>
-                <span class="chip">自定义 CLI</span>
-              </div>
+              <button type="button" class="card-shot-btn" data-zoom-src="./assets/screen-inline-cards.webp" data-zoom-alt="AI 快捷改写与增强 9 宫格图标卡片与智能写入方式">
+                <img src="./assets/screen-inline-cards.webp" alt="AI 快捷改写与增强 9 宫格图标卡片截图" loading="lazy" />
+              </button>
             </article>
 
             <!-- 卡片 5：阅读 / 编辑双态 -->
@@ -600,10 +596,10 @@
 
               <div class="graph-inspector" id="graphInspector">
                 <div class="inspector-main">
-                  <strong id="inspectorTitle">欢迎使用 Wikloom</strong>
-                  <span id="inspectorMeta">中心节点 · 4 条连接 · 标签 #入门 #M1</span>
+                  <strong id="inspectorTitle">RPA 基础</strong>
+                  <span id="inspectorMeta">中心节点 · 6 个直连邻居 · #自动化与集成</span>
                 </div>
-                <p id="inspectorDesc">点击或悬停任意节点，高亮其直接相连的上下游笔记；在桌面端点击节点即可直接跳入阅读态。</p>
+                <p id="inspectorDesc">从一篇真实《RPA 基础》种子笔记出发，通过选词建链、断链补全与 AI 复盘自然长出的自动化工程知识网。悬停或点击节点查看上下文。</p>
               </div>
             </div>
 
@@ -795,7 +791,7 @@ pnpm tauri dev
 # 构建 Release 桌面可执行文件
 pnpm tauri build --no-bundle</code></pre>
               <div class="quickstart-foot">
-                <span>验证套件：<code>pnpm test</code>（103 项）· <code>cargo test</code>（5 项）</span>
+                <span>验证套件：<code>pnpm test</code>（108 项）· <code>cargo test</code>（5 项）</span>
               </div>
             </div>
           </div>
@@ -807,13 +803,13 @@ pnpm tauri build --no-bundle</code></pre>
             <details class="changelog-item" open>
               <summary>
                 <span class="ver-badge ver-latest">v0.5.0+</span>
-                <strong>全库关系图、三栏可调宽与复测加固</strong>
+                <strong>AI 学习体验全面重构、全库关系图与三栏可调宽</strong>
                 <span class="ver-meta">当前分支</span>
               </summary>
               <ul>
-                <li>交付全库关系图（独立路由、Cytoscape 路由懒加载、坐标冻结增量摆位、邻居高亮与边提示、千节点满画质首屏 1.56s）。</li>
-                <li>交付三栏可调宽 L1–L4（三处分隔条拖动、键盘调整、双击复位、窄窗三段让位保护 ≥360px 正文区与窄宽编辑顶栏适配）。</li>
-                <li>修复阅读态 <code>[[目标|别名]]</code> 选区错位、反链大小写一致、图谱前插节点邻近摆位与建链后来源笔记落盘一致性；补齐 103 项前端 + 5 项 Rust 单测与 Tauri 真机验证。</li>
+                <li>重构 AI 学习工作流：22 种建链/新建模式配 Lucide 彩色分类图标、中英对照、实时搜索与多模式融合；自动截取选区前后 2000 字上下文传入模型；支持补充要求、编辑目标标题、记忆上次风格与「仅保存笔记」。</li>
+                <li>重构 9 种选区快捷改写：升级为 3×3 中文图标卡片（智能默认「替换/下方」+ 预览确认 + 自动补齐 Mermaid 围栏），阅读与编辑态右键均支持一级悬停子菜单直达。</li>
+                <li>新增「整篇笔记 AI 复盘与出题」（复习题 / 主动回忆）与原生 Obsidian Callout / 可折叠答案卡渲染；优化全库图谱中文长标题避让间距；补齐 108 项前端 + 5 项 Rust 单测与本地 Claude Code CLI 实机闭环验证。</li>
               </ul>
             </details>
 
