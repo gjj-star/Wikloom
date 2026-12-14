@@ -1,15 +1,15 @@
 ﻿# PRD 对照状态清单：PRD v1.1 → Wikloom v0.5.0
 
-更新：v0.5.0（图谱 v2.0 新增需求交付；此前为外部审计修订，tag 待打）
+更新：v0.5.0+（图谱 v2.0 与三栏可调宽 L1–L3 交付；`v0.5.0` tag 已打，另含 2026-11-06 复测缺陷修复）
 
 | 项 | 值 |
 | --- | --- |
 | 对照 PRD | 《个人知识 Wiki 产品需求文档》v1.1，2026-10-14，589 行 / 54,969 字节（仓库外本地 PRD 文件，不入库） |
-| 代码版本 | v0.5.0（`package.json:4`、`src/features/settings/SettingsPage.tsx:269`；tag 待打；本清单仍以 v1.1 的 37 条需求为分母，图谱见文末说明） |
-| 审计快照 | commit `7339ee2`（v0.4.1 文档 HEAD）。2026-10-27 外部审计按 v1.1 验收原文复跑，重判 FR01/AC01/AC05/§7.1/FR12 五行，报告见 `audit/2026-10-27/PRD-AUDIT-2026-10-27.md` |
-| 生成日期 | 2026-10-20（v0.4.0 基线）；2026-10-26 按 v0.4.1 增量更新；2026-10-28 按外部审计修订 |
+| 代码版本 | v0.5.0（`package.json:4`、`src/features/settings/SettingsPage.tsx:269`；`v0.5.0` tag 已打；本清单仍以 v1.1 的 37 条需求为分母，图谱与三栏可调宽见文末说明） |
+| 审计快照 | commit `7339ee2`（v0.4.1 文档 HEAD）。2026-10-27 外部审计按 v1.1 验收原文复跑，重判 FR01/AC01/AC05/§7.1/FR12 五行，报告见 `audit/2026-10-27/PRD-AUDIT-2026-10-27.md`；2026-11-06 复测记录见 `audit/2026-11-06/RETEST.md` |
+| 生成日期 | 2026-10-20（v0.4.0 基线）；2026-10-26 按 v0.4.1 增量更新；2026-10-28 按外部审计修订；2026-12-14 同步 2026-11-06 复测修复与 L3 交付 |
 | 判定方法 | 「已实现」= 当前代码中存在可指认的实现路径（文件:行），且至少一条可执行或可查看的验证（vitest 用例 / `screenshots/` 截图 / 真机日志）；只有界面占位、只有数据结构、或依赖未实现前置的，一律不计为已实现。 |
-| 证据口径 | 路径相对仓库根；本次修订行按 commit `7339ee2` 核对，未改动行沿用 v0.4.0（`23ac30f`）行号。修复后已复跑 `pnpm test`（61 通过，含审计回归、代码块守卫、多笔记交叉失败与图谱用例）、`pnpm build`、`cargo test clipper::tests`（5 通过）；审计复现脚本保留在 `audit/2026-10-27/`，不进入常规测试。2026-10-28 另做本机复核：浏览器冒烟 9 步与真机（只读目录、关窗失败）证据在 `screenshots/audit-2026-10-28/`、`audit/2026-10-28/`；图谱证据在 `screenshots/graph/`、`audit/graph-s7/`。 |
+| 证据口径 | 路径相对仓库根；需求行按对应基线核对。当前已复跑 `pnpm test`（16 文件、103 项通过，含审计回归、Wiki 别名选区、图谱增量摆位、反链/搜索单测与三栏可调宽 L1–L3 用例）、`pnpm build`；Rust 侧 `cargo test clipper::tests`（5 通过）为 v0.4.2 本机记录（当前无 cargo 未重跑）。审计复现脚本保留在 `audit/2026-10-27/` 与 `audit/2026-11-06/`，不进入常规测试。浏览器冒烟与真机证据在 `screenshots/audit-2026-10-28/`、`audit/2026-10-28/`；图谱证据在 `screenshots/graph/`、`audit/graph-s7/`；三栏可调宽 L2/L3 证据在 `screenshots/layout-l2/`、`screenshots/layout-l3/`、`audit/layout-l2/`、`audit/layout-l3/`。 |
 
 状态取值：`已实现` / `部分实现` / `未实现` / `已废止`（被 v0.4.0 方向取代）/ `未核`（证据不足，不猜）；决策项另用 `已收敛`（已由实现确定，不再待决）。
 
@@ -23,14 +23,14 @@
 | FR02 | Markdown 创建编辑与阅读（表格/公式/高亮） | 部分实现 | `src/features/editor/MarkdownView.tsx:208-217` 启用 remark-gfm + remark-math + rehype-katex；`src/features/editor/MarkdownView.tsx:195-201` 表格容器；`src/features/notes/NotePane.tsx:234-287` 编辑态；`screenshots/m2/03-editing.png` | 代码语法高亮缺失：`src/features/editor/MarkdownView.tsx:82-98` 仅渲染 `<pre>` 与语言标签，`package.json:15-36` 无高亮依赖；无重命名入口；Mermaid 无实现（P0 条件项） |
 | FR03 | Markdown 导入与文本粘贴 | 未实现 | 全仓无导入入口：`src/features/notes/store.ts:87-88` 只有 `createNote`/`createGeneratedNote`；`src-tauri/src/lib.rs` 无导入命令 | 无多文件导入、无粘贴转换、无同名/附件冲突反馈 |
 | FR04 | 统一知识对象与两种视图 | 未实现 | `src/core/notes/types.ts:1-12` Note 只有 id/title/content/tags/filePath/时间戳，无 kind/view；`src/app/uiStore.ts:5` 仅有 read/edit 双态 | 方向偏离：v0.3.0 把「视图」收敛为阅读/编辑双态，未保留便签/页面的对象级视图 |
-| FR05 | Wiki 链接与反向引用 | 部分实现 | `src/core/links/wikiLinks.ts:15` 提取 `[[标题]]`、`src/core/links/wikiLinks.ts:78` 预处理为链接；`src/features/editor/MarkdownView.tsx:116-151` 可点击与缺失态；`src/core/links/backlinks.ts:54` 反链；`screenshots/v021/08-tauri-context-backlink.png` | 链接按标题解析（`src/core/links/backlinks.ts:65`、`src/app/actions.ts:22-31`），frontmatter 的 id 不参与寻址；改名即断链；同名时静默取首个；wikiLinks/backlinks 无测试用例（建链已有 `linkNote.test.ts`） |
+| FR05 | Wiki 链接与反向引用 | 部分实现 | `src/core/links/wikiLinks.ts:15` 提取 `[[标题]]`、`src/core/links/wikiLinks.ts:78` 预处理为链接；`src/features/editor/MarkdownView.tsx:116-151` 可点击与缺失态；`src/core/links/backlinks.ts:54` 反链（大小写不敏感匹配，与点击/图谱一致）；`src/core/links/wikiLinks.test.ts`、`src/core/links/backlinks.test.ts`、`src/core/links/linkNote.test.ts`；`screenshots/v021/08-tauri-context-backlink.png` | 链接按标题解析（`src/core/links/backlinks.ts:65`、`src/app/actions.ts:22-31`），frontmatter 的 id 不参与寻址；改名即断链；同名时静默取首个 |
 | FR06 | 选词创建/复用并原位建链（核心 C08） | 部分实现 | 入口 `src/features/editor/CodeEditor.tsx:119`、`src/features/notes/NotePane.tsx:223`；生成 `src/features/ai/CreateLinkNoteDialog.tsx:283`，落盘与回写 `src/features/ai/CreateLinkNoteDialog.tsx:356`；事务替换 `src/features/editor/editorBridge.ts:59`；标题校验/同源判断 `src/core/links/linkNote.ts:27`、`:62`；`src/core/links/linkNote.test.ts:27-77` 7 个用例；`screenshots/m35/18-exact-recursion-preview.png`、`screenshots/m35/19-exact-recursion-backlink.png` | 已支持「新建或同名复用 + 原位 `[[标题]]` + 反链」；仍未实现「仅保存 / 改链接目标 / 取消链接」三选一，任意已有对象选择器缺失，AC06 仍不完整 |
 | FR07 | AI 解释与保存（双入口、提示词模式） | 部分实现 | 全篇生成 `src/features/ai/GenerateNoteDialog.tsx:235`；内联动作 `src/features/ai/InlineActionDialog.tsx:214`；provider 抽象 `src/core/ai/providers.ts:34-119`；`screenshots/m3/09-generate-preview.png`、`screenshots/m3/20-inline-inserted.png` | 只有 CLI/Ollama（`src/core/ai/providers.ts:34-119`），无 PRD 要求的「普通模式：应用内配置 API」；无「选词解释→追问→保存为知识对象」；无多轮对话（`README.md:87`）；建链复用只按同名标题匹配，无任意对象选择 |
 | FR08 | 来源保存与上下文回溯 | 未实现 | `src/core/notes/types.ts:1-12` 无 source 字段；`src/core/vault/scan.ts:29` 托管键仅 id/title/created/updated/tags；无来源面板 | 无 SourceRecord、无摘录/URL/作者/采集时间，无法回溯学习来源 |
 | FR09 | 搜索与已有知识选择 | 部分实现 | `src/core/search/searchNotes.ts:4` 标题/标签/正文打分；`src/features/notes/NoteList.tsx:159-165` 搜索框；`src/app/CommandPalette.tsx:72-77` 复用同一搜索 | 无别名（`src/core/notes/types.ts` 无 aliases），别名检索无法通过；建链复用只按同名标题匹配，未接入搜索选择器 |
 | FR10 | 导出备份与索引恢复 | 部分实现 | 「重新扫描」重建索引 `src/features/settings/SettingsPage.tsx:101`、`src/features/notes/store.ts:230`；原件始终是磁盘 Markdown（`src/core/vault/write.ts:32`） | 无导出、无完整备份包、无恢复；重新扫描只是内存索引重建，无进度与关系数校验 |
 | FR11 | 网页内容采集最小版本 | 部分实现 | `src-tauri/src/clipper.rs:55` `clip_fetch`、`:370` 编码解码；`src/features/clipper/ClipDialog.tsx:231` 抓取、`:276` 保存、`:499` HTTP 提示；`src/features/clipper/extract.ts:171` 正文抽取；`cargo test clipper::tests` 5 个用例通过；`screenshots/m4/01-preview-english.png`、`screenshots/m4/03-preview-gbk.png`、`screenshots/m4/05-preview-images.png` | URL 抓取、预览、图片绝对链接、GBK、错误态已可用；粘贴富文本转换、D08 选择记录、模板编辑器仍未做 |
-| FR12 | 关系发现与平台扩展（P1–P2） | 未实现 | 子项拆分：**未链接提及已实现**——`src/core/links/backlinks.ts:56-99` 计算 `mentions`、`src/features/links/BacklinkDrawer.tsx:106` 有「提及」页签；对象合并、关系图、别名与平台扩展无代码（`package.json:15-36` 无图/布局依赖） | 整体仍未启动：可用部分只有提及列表，合并/图谱/扩展都未做；状态按整体记「未实现」，不再写成「全仓无关系发现代码」 |
+| FR12 | 关系发现与平台扩展（P1–P2） | 未实现 | 子项拆分：**未链接提及已实现**——`src/core/links/backlinks.ts:54` 计算 `mentions`、`src/features/links/BacklinkDrawer.tsx` 有「提及」页签；**全库关系图已于 v0.5.0 交付**——`src/core/graph/buildGraph.ts`、`src/features/graph/GraphPage.tsx`（懒加载 `cytoscape`），证据见 `screenshots/graph/`、`audit/graph-s7/`；对象合并、别名与平台扩展仍无代码 | 整体仍按 v1.1 口径记「未实现」（提及与全库关系图只是其中子项，合并/别名/平台扩展未做；图谱按 PRD v2.0 新增需求交付，是否重判留到 v2.0 定稿决定） |
 | FR13 | AI 内容来源区分与可信度 | 未实现 | `src/core/notes/types.ts:1-12` 无来源性质字段；`src/features/editor/MarkdownView.tsx` 无来源标注渲染；AI 提示词无来源分层（`src/core/ai/prompt.ts`） | 原文摘录/AI 解释/用户理解在保存后不可区分，验收条件无法满足 |
 
 ### B. 核心验收清单（AC01–AC14）
@@ -41,7 +41,7 @@
 | AC02 | AI 解释后编辑并保存 | 未实现 | `src/features/ai/InlineActionDialog.tsx:214` 只回写选区文本，不产生知识对象；`src/features/ai/GenerateNoteDialog.tsx:235` 是整篇生成，不基于选区解释 | 无「AI 会话→确认→保存对象→建链」链路 |
 | AC03 | 断网/不配 AI 仍可手动建链 | 部分实现 | 离线创建/阅读/搜索可用（`src/features/notes/store.ts:250`、`src/features/notes/NoteList.tsx:159`）；手写 `[[标题]]` 可渲染（`src/features/editor/MarkdownView.tsx:116`）；v0.4.1 断链卡片「创建空白笔记」不依赖 AI（`src/features/links/LinkPreview.tsx:340-358`，真机验收：无 CLI 时只出现该按钮并成功落盘） | 「选词→建链」仍依赖 AI；断网仍只能手写 `[[标题]]`，无断网实测 |
 | AC04 | 同一对象切换便签/页面 | 未实现 | 同 FR04：`src/core/notes/types.ts` 无 view，无切换入口 | ID/正文/关系不变无法验证 |
-| AC05 | 三处同名只改选中一处 | 部分实现 | 编辑态纯文本三同名用例通过：`src/features/editor/selectionMapping.test.ts:29`；替换仍只改快照选区（`src/features/editor/editorBridge.ts:59-84`）；v0.4.2 定位：`locateTextInActiveEditor`（`editorBridge.ts:148`）只数阅读态可见出现（`:236` 排除 frontmatter/链接地址/图片/引用定义/注释，且代码块内的链接语法按可见计，`:199`）；回归用例 `selectionMapping.test.ts:62`（隐藏 URL）、`:91`（行内代码）、`:112`（围栏代码）、`:130`（跨行）；不可靠时拒绝并提示回编辑态 | 审计基线在 `7339ee2` 复现过「URL 里含同名词 → 改到另一处」，已修；兜底策略是不猜：代码块/行内代码、跨行选区、找不到原文都直接拒绝并提示回编辑态；仍未做真正的渲染节点到源码位置映射，跨 Markdown 标记的选区会被拒绝而不是定位 |
+| AC05 | 三处同名只改选中一处 | 部分实现 | 编辑态纯文本三同名用例通过：`src/features/editor/selectionMapping.test.ts`；替换只改快照选区（`src/features/editor/editorBridge.ts:59-84`）；阅读态定位 `locateTextInActiveEditor` 排除 frontmatter/链接地址/图片/Wiki 链接隐藏目标与方括号/引用定义/注释，代码块内链接语法仍按可见计但拒绝在代码内建链；`NotePane.tsx` 将出现次数统计收敛至正文 `markdownRef` 并对齐前导 `# 标题` 偏移；回归覆盖隐藏 URL、Wiki 别名、前导标题、行内/围栏代码与跨行；不可靠时拒绝并提示回编辑态 | 已修 2026-10-27（隐藏 URL）与 2026-11-06（Wiki 别名 `[[目标|别名]]`）两例错位，并补齐浏览器选区实测（`audit/layout-l3/browser-evidence.mjs`）；仍未做完整渲染节点到 Markdown AST 源码位置映射，跨标记选区会拒绝并提示回编辑态 |
 | AC06 | 复用已有对象并新增引用 | 部分实现 | `src/features/ai/CreateLinkNoteDialog.tsx:257` 复用已有、`:584` 按钮、`:606` 新建序号；`src/core/links/linkNote.ts:62` 同源判断；`src/core/links/linkNote.test.ts:50-61`；`screenshots/m35/06-existing-reuse.png` | 只能按同名标题复用，没有任意对象搜索/选择器；`source_note` 只写入新建笔记，复用不更新旧笔记 |
 | AC07 | 重命名或同名对象的链接身份 | 未实现 | `src/core/links/backlinks.ts:65` 按标题比对；`src/app/actions.ts:25-27` 取首个同名；`src/features/notes/content/structure.md:15` 自述「标题即标识…重命名要全库更新」，无改名迁移代码 | 与 PRD 7.3 稳定身份直接冲突 |
 | AC08 | 从反向引用回到来源位置 | 部分实现 | `src/features/links/BacklinkDrawer.tsx:53` 打开来源笔记阅读态；`src/features/links/BacklinkDrawer.tsx:66-68` 展示摘要 | 不滚动定位到引用处；无「定位失效」状态，只有摘要 |
@@ -64,7 +64,7 @@
 | PRD 编号 | 需求摘要 | 状态 | 证据 | 缺口 / 备注 |
 | --- | --- | --- | --- | --- |
 | §4.2 | 对象与字段模型 | 部分实现 | `src/core/notes/types.ts:1-12` 有稳定 id、title、body、时间戳；`src/core/vault/scan.ts:74-98` 补写/去重 id | 无 kind/view/aliases；无 LinkOccurrence、SourceRecord；链接位置未建模 |
-| §7.1 | 保存并建链一致性 | 部分实现 | 已有「知识已保存、链接未完成」分叉：`src/features/ai/CreateLinkNoteDialog.tsx:445` 进入 `created-no-link`、`:927` 渲染提示；来源笔记回写在 `:449` | 审计：`:449` 是 `void saveNote(...)`，不等待来源笔记落盘就关闭对话框并报成功，来源文件写入失败时没有一致性状态；仍无失败重试与索引协同 |
+| §7.1 | 保存并建链一致性 | 部分实现 | 已有「知识已保存、链接未完成」分叉（`created-no-link`）与「新笔记已创建、来源笔记保存失败」分叉（`source-save-failed`，支持重试保存来源笔记）：`src/features/ai/CreateLinkNoteDialog.tsx` 落盘新笔记并回写选区后等待 `saveNote(sourceNoteId)`，来源笔记写入失败时不再静默关窗报成功；复用已有笔记回写后亦等待保存结果并区分提示 | 来源笔记保存失败一致性与重试已补齐，但仍无统一事务日志与索引协同校验 |
 | §7.3 | 稳定身份与 Markdown 一致性 | 部分实现 | frontmatter id 存在（`src/core/vault/scan.ts:74-98`），导出/重扫可保留 | 链接用标题寻址（`src/core/links/backlinks.ts:65`、`src/app/actions.ts:25-27`），id 未参与，改名/同名不满足 |
 | §8.1 | 离线可用与可靠性 | 未核 | 核心链路无网络调用；AI 为显式可选（`src/core/ai/providers.ts:34-119`） | 需一次断网冒烟（创建/编辑/搜索/重启）才能判「已实现」 |
 | §8.3 | 性能与易用性指标 | 未核 | `package.json:7-14` 无压测脚本，仓库无基准日志 | 需 1,000 篇/100 MB/10,000 链接的实测数据 |
@@ -121,7 +121,7 @@ D02 是 PRD 第 11 章的待确认决策，不计入上方需求统计，落点�
 
 **证据薄弱 / 需复跑**
 
-1. 测试覆盖仍有空档：建链有 `src/core/links/linkNote.test.ts` 与 `src/features/editor/selectionMapping.test.ts`，search/markdown 仍无用例。v0.4.2 修复后已复跑 `pnpm test`（41 通过，新增 `store.failedSave.test.ts` 与隐藏 URL 回归用例）、`pnpm build`；Rust 侧 `cargo test clipper::tests`（5 通过）是 v0.4.0 记录，本机无 cargo 未复跑。
+1. 测试覆盖：核心层已补齐 `wikiLinks.test.ts`、`backlinks.test.ts`、`searchNotes.test.ts`，以及 Wiki 别名选区、图谱增量摆位与三栏窄窗保护用例；当前 `pnpm test` 16 文件、103 项全部通过，`pnpm build` 通过（`GraphPage` 已路由懒加载）。Rust 侧 `cargo test clipper::tests`（5 通过）为 v0.4.2 本机记录，当前环境无 cargo 未复跑；Markdown 渲染组件仍缺独立渲染级用例。
 2. FR01 的「路径不可写保留未保存内容」在 v0.4.2 前只有代码路径（`src/features/notes/store.ts`），审计在 `7339ee2` 复现了失败后 rescan 丢草稿；修复后由 `store.failedSave.test.ts` 用注入失败覆盖，但没有真实不可写目录的桌面实测。FR02 的表格/公式没有截图或用例，只能靠 `src/features/editor/MarkdownView.tsx:208-217` 推断。
 3. AC11 的「不执行脚本」来自未启用 rehype-raw 的代码事实，未做危险 HTML 实投；AC09 的外部修改冲突在 `README.md:87` 明确未做。
 
@@ -137,4 +137,4 @@ D02 是 PRD 第 11 章的待确认决策，不计入上方需求统计，落点�
 8. §9.3 标「已废止」是本清单的判断：v0.4.0 阅读态已经可以发起建链，但用的是「文本 + 出现序号」找回源码选区，不是 PRD 要求的完整 Markdown 位置映射；重复文本仍有歧义。是否接受这个近似方案、以及该项是否改判「部分实现」，需产品/外审确认。
 9. 本清单已按外部审计（`audit/2026-10-27/PRD-AUDIT-2026-10-27.md`，基线 `7339ee2`）修订：FR01、AC01、AC05 降为「部分实现」，§7.1 改为「部分实现」，FR12 拆出已实现的「提及」子项但整体仍记「未实现」；汇总按 1/22/11/2/1 重算。D02 仍为决策项、单列，不混入这 37 条；v0.4.1 已把 D02 收敛为「悬停预览 + 点击直接打开」。两个 P1 的代码修复随 v0.4.2：单测、浏览器冒烟 9 步、真机只读目录与关窗确认均已复核（`screenshots/audit-2026-10-28/`、`audit/2026-10-28/`）；真实磁盘重启恢复、断网、AI 生成与剪藏仍未实测。
 10. FR03 的富文本粘贴与导入仍未实现，网页 URL 采集不等同于完整导入；本次审计未重验全部 37 项的端到端流程。
-11. v0.5.0 的全库关系图按 PRD v2.0 新增需求交付（`docs/graph-plan.md`），**不计入这 37 条**；FR12 仍按整体记「未实现」（提及与图谱只是其中子项），是否重判留到 PRD v2.0 定稿时统一决定。
+11. v0.5.0 的全库关系图（`docs/graph-plan.md`）与三栏可调宽 L1–L3（`docs/layout-resize-plan.md`）均按 PRD v2.0 新增需求交付，**不计入这 37 条**；FR12 仍按整体记「未实现」（提及与图谱只是其中子项），是否重判留到 PRD v2.0 定稿时统一决定。
