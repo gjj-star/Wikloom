@@ -8,6 +8,7 @@ import {
   Plus,
   Scissors,
   Settings,
+  Sparkles,
   Sun,
   Tags as TagsIcon,
 } from "lucide-react";
@@ -82,6 +83,7 @@ export function Sidebar() {
   const openVaultPicker = useUiStore((state) => state.openVaultPicker);
   const clipOpen = useUiStore((state) => state.clipOpen);
   const openClip = useUiStore((state) => state.openClip);
+  const openGenerate = useUiStore((state) => state.openGenerate);
   const [vaultOpen, setVaultOpen] = useState(false);
   const vaultRef = useRef<HTMLDivElement>(null);
 
@@ -136,7 +138,7 @@ export function Sidebar() {
         </div>
       </div>
 
-      <div className="px-3 pt-1">
+      <div className="grid gap-1.5 px-3 pt-1">
         <button
           type="button"
           onClick={() => void createNote()}
@@ -149,6 +151,15 @@ export function Sidebar() {
             <Kbd>{modKey}</Kbd>
             <Kbd>N</Kbd>
           </span>
+        </button>
+        <button
+          type="button"
+          onClick={openGenerate}
+          title="用 22 种学习模式或融合风格直接生成一篇结构化知识笔记"
+          className="flex h-8 w-full items-center gap-2 rounded-lg border border-accent/25 bg-accent-soft/70 px-2.5 text-[11.5px] font-medium text-ink transition-colors hover:border-accent/45 hover:bg-accent-soft"
+        >
+          <Sparkles size={13} className="text-accent" />
+          <span className="truncate">AI 生成笔记</span>
         </button>
       </div>
 

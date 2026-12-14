@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Brain,
   FileText,
   FolderOpen,
   Link2,
@@ -20,6 +21,7 @@ import {
   Sparkles,
   Sun,
   Tags as TagsIcon,
+  Wand2,
 } from "lucide-react";
 import type { Note } from "../core/notes/types";
 import { modKey } from "../core/platform";
@@ -89,8 +91,8 @@ export function CommandPalette() {
       },
       {
         key: "generate-note",
-        label: "整篇生成（实验）",
-        hint: "AI",
+        label: "AI 生成知识笔记…",
+        hint: "22 种学习模式",
         icon: <Sparkles size={14} />,
         run: () => {
           useUiStore.getState().openGenerate();
@@ -98,7 +100,7 @@ export function CommandPalette() {
       },
       {
         key: "link-note",
-        label: "选词建链笔记…",
+        label: "选词创建双链笔记…",
         hint: "选中文本",
         icon: <Link2 size={14} />,
         run: () => {
@@ -107,16 +109,25 @@ export function CommandPalette() {
       },
       {
         key: "inline-action",
-        label: "内联 AI 动作",
-        hint: "选中文本",
-        icon: <Sparkles size={14} />,
+        label: "AI 快捷改写与增强…",
+        hint: "9 种选区动作",
+        icon: <Wand2 size={14} />,
         run: () => {
           useUiStore.getState().openInlineAction();
         },
       },
       {
+        key: "analyze-note",
+        label: "整篇笔记生成复习题 / 主动回忆…",
+        hint: "追加到末尾",
+        icon: <Brain size={14} />,
+        run: () => {
+          useUiStore.getState().openAnalyzeNote();
+        },
+      },
+      {
         key: "custom-modes",
-        label: "自定义模式…",
+        label: "管理自定义 AI 模式…",
         icon: <Pencil size={14} />,
         run: openCustomModesSettings,
       },

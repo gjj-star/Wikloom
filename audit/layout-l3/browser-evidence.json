@@ -1,8 +1,8 @@
 {
   "ok": true,
   "failure": null,
-  "generatedAt": "2026-12-14T09:34:48.238Z",
-  "base": "http://127.0.0.1:4173",
+  "generatedAt": "2026-12-14T14:26:41.893Z",
+  "base": "http://127.0.0.1:4174",
   "storageKey": "wikloom:layout.v1",
   "checks": [
     {

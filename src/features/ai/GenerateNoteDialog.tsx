@@ -18,11 +18,15 @@ import {
   Square,
   X,
 } from "lucide-react";
-import { buildFullNotePrompt, findMode, mergeModes, resolveMode } from "../../core/ai/prompt";
 import {
-  modeDisplayDescription,
-  modeDisplayName,
-} from "../../core/ai/modeCopy";
+  blendModes,
+  buildFullNotePrompt,
+  EMPTY_TOPIC_CONTEXT,
+  getStandardModes,
+  resolveStandardMode,
+  type NoteMode,
+} from "../../core/ai/prompt";
+import { modeDisplayName } from "../../core/ai/modeCopy";
 import { getProvider, providerModel } from "../../core/ai/providers";
 import {
   classifyGenerationError,
@@ -44,6 +48,7 @@ import { cn } from "../../ui/cn";
 import { Dialog } from "../../ui/Dialog";
 import { Input } from "../../ui/Input";
 import { Tag } from "../../ui/Tag";
+import { ModePicker } from "./ModePicker";
 
 type Stage = "form" | "generating" | "preview" | "error" | "saving";
 
@@ -64,6 +69,10 @@ function providerSummary(settings: AiSettings): string {
   return `${provider.label} · ${model || "默认模型"}`;
 }
 
+function formatModeLabel(modes: NoteMode[]): string {
+  return modes.map((mode) => modeDisplayName(mode)).join(" + ");
+}
+
 export function GenerateNoteDialog() {
   const open = useUiStore((state) => state.generateOpen);
   const settings = useAiSettingsStore((state) => state.settings);
@@ -72,18 +81,30 @@ export function GenerateNoteDialog() {
   const provider = getProvider(settings.provider);
 
   const modes = useMemo(
-    () => mergeModes(settings.customModes),
+    () => getStandardModes(settings.customModes),
     [settings.customModes],
   );
-  const fallbackMode = resolveMode(
-    settings.defaultModeId,
-    settings.customModes,
+  const fallbackMode = useMemo(
+    () =>
+      resolveStandardMode(
+        settings.lastModeId || settings.defaultModeId,
+        settings.customModes,
+      ),
+    [settings.lastModeId, settings.defaultModeId, settings.customModes],
   );
-  const [modeId, setModeId] = useState(fallbackMode.id);
-  const selectedMode =
-    modes.find((mode) => mode.id === modeId) ?? fallbackMode;
+
+  const [selectedModeIds, setSelectedModeIds] = useState<string[]>([
+    fallbackMode.id,
+  ]);
+  const selectedModes = useMemo(() => {
+    const resolved = selectedModeIds
+      .map((id) => modes.find((mode) => mode.id === id))
+      .filter((mode): mode is NoteMode => Boolean(mode));
+    return resolved.length > 0 ? resolved : [fallbackMode];
+  }, [selectedModeIds, modes, fallbackMode]);
 
   const [topic, setTopic] = useState("");
+  const [extraInstructions, setExtraInstructions] = useState("");
   const [folder, setFolder] = useState("");
   const [folderError, setFolderError] = useState<string | null>(null);
   const [stage, setStage] = useState<Stage>("form");
@@ -97,8 +118,9 @@ export function GenerateNoteDialog() {
 
   useEffect(() => {
     if (!open) return;
-    setModeId(fallbackMode.id);
+    setSelectedModeIds([fallbackMode.id]);
     setTopic("");
+    setExtraInstructions("");
     setFolder("");
     setFolderError(null);
     setStage("form");
@@ -152,13 +174,12 @@ export function GenerateNoteDialog() {
   }
 
   async function startGeneration() {
-    // 防止双击或重复触发同时起两个 CLI 进程。
     if (requestRef.current) return;
     if (!desktop) {
       setErrorInfo({
         code: "NOT_DESKTOP",
         title: "需要桌面版",
-        message: "浏览器演示版不能调用本机 CLI。请在桌面版里生成。",
+        message: "浏览器演示版不能调用本机 CLI 或 Ollama。请在桌面版里生成。",
         action: null,
         detail: null,
       });
@@ -178,8 +199,17 @@ export function GenerateNoteDialog() {
     }
     setFolderError(null);
 
-    const mode = findMode(modeId, settings.customModes) ?? fallbackMode;
-    const prompt = buildFullNotePrompt(mode, cleanTopic);
+    const effectiveMode =
+      selectedModes.length > 1 ? blendModes(selectedModes) : selectedModes[0];
+    useAiSettingsStore.getState().patch({ lastModeId: selectedModes[0].id });
+
+    const prompt = buildFullNotePrompt(
+      effectiveMode,
+      cleanTopic,
+      EMPTY_TOPIC_CONTEXT,
+      undefined,
+      extraInstructions,
+    );
     const requestId = newRequestId();
     requestRef.current = requestId;
     setStage("generating");
@@ -274,12 +304,13 @@ export function GenerateNoteDialog() {
     errorCode === "AUTH_REQUIRED" ||
     errorCode === "PROVIDER_UNAVAILABLE";
   const canRetry = errorInfo?.action === "retry";
+  const modeSummary = formatModeLabel(selectedModes);
 
   return (
     <Dialog
       open={open}
       onClose={closeDialog}
-      className="max-w-[700px]"
+      className="max-w-[760px]"
       labelledBy="generate-note-title"
     >
       <header className="flex h-14 items-center gap-2.5 border-b border-line px-5">
@@ -291,7 +322,7 @@ export function GenerateNoteDialog() {
             id="generate-note-title"
             className="text-[13.5px] font-semibold text-ink"
           >
-            AI 生成笔记
+            AI 生成知识笔记
           </h2>
           <p className="text-[10px] text-faint">{providerSummary(settings)}</p>
         </div>
@@ -305,7 +336,7 @@ export function GenerateNoteDialog() {
         </button>
       </header>
 
-      <div className="max-h-[72vh] overflow-y-auto px-5 py-4">
+      <div className="max-h-[78vh] overflow-y-auto px-5 py-4">
         {stage === "form" ? (
           <div className="grid gap-4">
             {!desktop ? (
@@ -316,35 +347,8 @@ export function GenerateNoteDialog() {
 
             <div className="grid gap-1.5">
               <label
-                htmlFor="generate-mode"
-                className="text-[11px] font-medium text-ink"
-              >
-                模式
-              </label>
-              <select
-                id="generate-mode"
-                value={selectedMode.id}
-                onChange={(event) => setModeId(event.target.value)}
-                className="h-9 w-full rounded-lg border border-line bg-card px-2.5 text-[12.5px] text-ink focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent/15"
-              >
-                {modes.map((mode) => (
-                  <option key={mode.id} value={mode.id}>
-                    {modeDisplayName(mode)}
-                    {mode.custom ? "（自定义）" : ""}
-                  </option>
-                ))}
-              </select>
-              {modeDisplayDescription(selectedMode) ? (
-                <p className="text-[10px] leading-relaxed text-faint">
-                  {modeDisplayDescription(selectedMode)}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="grid gap-1.5">
-              <label
                 htmlFor="generate-topic"
-                className="text-[11px] font-medium text-ink"
+                className="text-[11.5px] font-medium text-ink"
               >
                 主题
               </label>
@@ -352,37 +356,73 @@ export function GenerateNoteDialog() {
                 id="generate-topic"
                 value={topic}
                 onChange={(event) => setTopic(event.target.value)}
-                rows={3}
-                placeholder="想生成一篇关于什么的笔记？例如：费曼学习法如何解释递归"
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Enter" &&
+                    (event.ctrlKey || event.metaKey) &&
+                    desktop &&
+                    topic.trim()
+                  ) {
+                    event.preventDefault();
+                    void startGeneration();
+                  }
+                }}
+                rows={2}
+                placeholder="想学习什么主题？例如：Agentic RPA 与传统规则型 RPA 的架构差异"
                 className="w-full resize-y rounded-lg border border-line bg-card px-3 py-2 text-[12.5px] text-ink placeholder:text-faint focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent/15"
               />
             </div>
 
             <div className="grid gap-1.5">
-              <label
-                htmlFor="generate-folder"
-                className="text-[11px] font-medium text-ink"
-              >
-                子文件夹（可选）
-              </label>
-              <Input
-                id="generate-folder"
-                value={folder}
-                onChange={(event) => {
-                  setFolder(event.target.value);
-                  setFolderError(null);
-                }}
-                placeholder="例如：ai-notes 或 research/ai"
+              <div className="text-[11.5px] font-medium text-ink">
+                选择学习笔记风格
+              </div>
+              <ModePicker
+                modes={modes}
+                selectedIds={selectedModeIds}
+                onChange={setSelectedModeIds}
+                gridMaxHeightClass="max-h-[260px]"
               />
-              <p
-                className={cn(
-                  "text-[10px] leading-relaxed",
-                  folderError ? "text-red-500 dark:text-red-400" : "text-faint",
-                )}
-              >
-                {folderError ??
-                  "留空写到知识库根目录；路径必须在当前知识库内。"}
-              </p>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <label
+                  htmlFor="generate-extra"
+                  className="text-[11px] font-medium text-ink"
+                >
+                  补充要求（可选）
+                </label>
+                <Input
+                  id="generate-extra"
+                  value={extraInstructions}
+                  onChange={(event) => setExtraInstructions(event.target.value)}
+                  placeholder="例如：用中文撰写、带流程图与对比表"
+                />
+              </div>
+
+              <div className="grid gap-1.5">
+                <label
+                  htmlFor="generate-folder"
+                  className="text-[11px] font-medium text-ink"
+                >
+                  子文件夹（可选）
+                </label>
+                <Input
+                  id="generate-folder"
+                  value={folder}
+                  onChange={(event) => {
+                    setFolder(event.target.value);
+                    setFolderError(null);
+                  }}
+                  placeholder="留空写到根目录，如：自动化与集成"
+                />
+                {folderError ? (
+                  <p className={cn("text-[10px] leading-relaxed text-red-500 dark:text-red-400")}>
+                    {folderError}
+                  </p>
+                ) : null}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
@@ -392,7 +432,9 @@ export function GenerateNoteDialog() {
                 disabled={!desktop || !topic.trim()}
                 onClick={() => void startGeneration()}
               >
-                生成预览
+                {selectedModes.length > 1
+                  ? `融合生成 · ${modeSummary}`
+                  : `生成预览 · ${modeSummary}`}
               </Button>
               <Button
                 variant="ghost"
@@ -409,16 +451,16 @@ export function GenerateNoteDialog() {
         ) : null}
 
         {stage === "generating" ? (
-          <div className="py-8 text-center">
+          <div className="py-10 text-center">
             <Loader2
               size={26}
               className="mx-auto animate-spin text-accent"
             />
             <h3 className="mt-4 text-[14px] font-semibold text-ink">
-              正在生成笔记
+              正在生成知识笔记
             </h3>
-            <p className="mx-auto mt-1 max-w-[420px] break-words text-[11.5px] leading-relaxed text-muted">
-              {modeDisplayName(selectedMode)} · {topic.trim()}
+            <p className="mx-auto mt-1 max-w-[440px] break-words text-[11.5px] leading-relaxed text-muted">
+              {modeSummary} · {topic.trim()}
             </p>
             <p className="mt-2 text-[10.5px] text-faint">
               生成期间不会写入任何文件。
@@ -451,7 +493,7 @@ export function GenerateNoteDialog() {
                 预览生成结果
               </h3>
               <span className="ml-auto text-[10px] text-faint">
-                {modeDisplayName(selectedMode)}
+                {modeSummary}
               </span>
             </div>
 
@@ -477,7 +519,7 @@ export function GenerateNoteDialog() {
 
             <div>
               <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.12em] text-faint">
-                <span>开头预览</span>
+                <span>正文预览</span>
                 <span className="normal-case tracking-normal">
                   共 {draft.content.length} 字符
                 </span>

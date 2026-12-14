@@ -11,14 +11,16 @@ import { markdown } from "@codemirror/lang-markdown";
 import {
   ClipboardPaste,
   Copy,
-  Link2,
   Maximize2,
   Scissors,
-  Sparkles,
 } from "lucide-react";
 import { readClipboardText, writeClipboardText } from "../../core/clipboard";
 import { useUiStore } from "../../app/uiStore";
-import { openContextMenu } from "../../ui/ContextMenu";
+import { openContextMenu, type ContextMenuItem } from "../../ui/ContextMenu";
+import {
+  buildFullNoteStudyMenuItem,
+  buildSelectionAiMenuItems,
+} from "../ai/aiContextMenu";
 import { editorHighlighting, editorTheme } from "./editorTheme";
 import {
   deleteSelection,
@@ -82,13 +84,25 @@ function showEditorContextMenu(
   view: EditorView,
 ): void {
   const selection = getEditorSelection();
-  const items = [];
+  const items: ContextMenuItem[] = [];
+
+  if (selection && selection.text.trim()) {
+    items.push(
+      ...buildSelectionAiMenuItems({
+        selectedText: selection.text,
+        onCreateLinkNote: () => useUiStore.getState().openLinkNote(),
+        onOpenInlineDialog: (presetActionId) =>
+          useUiStore.getState().openInlineAction(presetActionId),
+      }),
+    );
+  }
 
   if (selection) {
     items.push(
       {
         label: "剪切",
         icon: <Scissors size={13} />,
+        separatorBefore: Boolean(selection.text.trim()),
         onSelect: () => void cutSelection(),
       },
       {
@@ -113,21 +127,12 @@ function showEditorContextMenu(
     },
   });
 
-  if (selection) {
-    items.push(
-      {
-        label: "创建双链笔记…",
-        icon: <Link2 size={13} />,
-        separatorBefore: true,
-        onSelect: () => useUiStore.getState().openLinkNote(),
-      },
-      {
-        label: "AI 内联动作",
-        icon: <Sparkles size={13} />,
-        onSelect: () => useUiStore.getState().openInlineAction(),
-      },
-    );
-  }
+  items.push(
+    buildFullNoteStudyMenuItem({
+      separatorBefore: true,
+      onAnalyzeNote: () => useUiStore.getState().openAnalyzeNote(),
+    }),
+  );
 
   view.focus();
   openContextMenu(event, items);

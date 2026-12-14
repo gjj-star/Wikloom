@@ -54,6 +54,9 @@ interface UiState {
   paletteOpen: boolean;
   generateOpen: boolean;
   inlineActionOpen: boolean;
+  /** 右键子菜单直接点选具体动作时，预选该动作 ID。 */
+  inlineActionPresetId: string | null;
+  analyzeNoteOpen: boolean;
   clipOpen: boolean;
   linkNoteOpen: boolean;
   /** 从断链预览进入时，预填的目标标题；普通选词建链为 null。 */
@@ -77,8 +80,11 @@ interface UiState {
   openGenerate: () => void;
   closeGenerate: () => void;
 
-  openInlineAction: () => void;
+  openInlineAction: (presetActionId?: string) => void;
   closeInlineAction: () => void;
+
+  openAnalyzeNote: () => void;
+  closeAnalyzeNote: () => void;
 
   openClip: () => void;
   closeClip: () => void;
@@ -113,6 +119,8 @@ export const useUiStore = create<UiState>((set, get) => ({
   paletteOpen: false,
   generateOpen: false,
   inlineActionOpen: false,
+  inlineActionPresetId: null,
+  analyzeNoteOpen: false,
   clipOpen: false,
   linkNoteOpen: false,
   missingLinkTarget: null,
@@ -144,9 +152,18 @@ export const useUiStore = create<UiState>((set, get) => ({
   openGenerate: () => set({ generateOpen: true, paletteOpen: false }),
   closeGenerate: () => set({ generateOpen: false }),
 
-  openInlineAction: () =>
-    set({ inlineActionOpen: true, paletteOpen: false }),
-  closeInlineAction: () => set({ inlineActionOpen: false }),
+  openInlineAction: (presetActionId) =>
+    set({
+      inlineActionOpen: true,
+      inlineActionPresetId: presetActionId ?? null,
+      paletteOpen: false,
+    }),
+  closeInlineAction: () =>
+    set({ inlineActionOpen: false, inlineActionPresetId: null }),
+
+  openAnalyzeNote: () =>
+    set({ analyzeNoteOpen: true, paletteOpen: false }),
+  closeAnalyzeNote: () => set({ analyzeNoteOpen: false }),
 
   openClip: () => set({ clipOpen: true, paletteOpen: false }),
   closeClip: () => set({ clipOpen: false }),

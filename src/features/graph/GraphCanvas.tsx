@@ -53,12 +53,14 @@ function buildStyles(palette: GraphPalette) {
         height: 12,
         label: "data(label)",
         color: palette.ink,
-        "font-size": 9,
+        "font-size": 10,
         "text-valign": "bottom" as const,
         "text-halign": "center" as const,
-        "text-margin-y": 4,
+        "text-margin-y": 6,
         "min-zoomed-font-size": 7,
-        "text-opacity": 0.82,
+        "text-opacity": 0.88,
+        "text-max-width": "180px",
+        "text-wrap": "ellipsis" as const,
       },
     },
     {
@@ -276,11 +278,12 @@ export function GraphCanvas({ data, theme, onOpenNote }: GraphCanvasProps) {
     cy.on("pan", saveState);
 
     if (!hasLayoutRef.current) {
+      const smallGraph = data.nodes.length <= 40;
       const layoutBudget = data.nodes.length > 200 ? { numIter: 50 } : {};
       cy.one("layoutstop", () => {
         // 小图 fit 后会把标签放得过大；大图 fit 后 zoom < 1，不触发。
-        if (cy.zoom() > 2.0) {
-          cy.zoom(2.0);
+        if (cy.zoom() > 1.65) {
+          cy.zoom(1.65);
           cy.center();
         }
         hasLayoutRef.current = true;
@@ -290,7 +293,11 @@ export function GraphCanvas({ data, theme, onOpenNote }: GraphCanvasProps) {
         name: "cose",
         animate: false,
         fit: true,
-        padding: 32,
+        padding: smallGraph ? 64 : 36,
+        nodeDimensionsIncludeLabels: true,
+        nodeOverlap: smallGraph ? 28 : 12,
+        idealEdgeLength: () => (smallGraph ? 145 : 72),
+        nodeRepulsion: () => (smallGraph ? 8000 : 4000),
         ...layoutBudget,
       }).run();
     } else {

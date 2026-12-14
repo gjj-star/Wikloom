@@ -21,7 +21,17 @@ import {
   providerModel,
   type ProviderDefinition,
 } from "../../core/ai/providers";
-import { mergeModes, resolveMode } from "../../core/ai/prompt";
+import {
+  getStandardModes,
+  resolveStandardMode,
+} from "../../core/ai/prompt";
+import {
+  MODE_CATEGORIES,
+  modeCategory,
+  modeDisplayDescription,
+  modeDisplayName,
+  modeEnglishName,
+} from "../../core/ai/modeCopy";
 import {
   AiRunnerError,
   cancelRun,
@@ -158,10 +168,18 @@ export function AiSettingsPanel() {
   const desktop = isTauriRuntime();
 
   const modes = useMemo(
-    () => mergeModes(settings.customModes),
+    () => getStandardModes(settings.customModes),
     [settings.customModes],
   );
-  const defaultMode = resolveMode(
+  const groupedModes = useMemo(
+    () =>
+      MODE_CATEGORIES.map((category) => ({
+        category,
+        items: modes.filter((mode) => modeCategory(mode) === category.id),
+      })).filter((group) => group.items.length > 0),
+    [modes],
+  );
+  const defaultMode = resolveStandardMode(
     settings.defaultModeId,
     settings.customModes,
   );
@@ -336,7 +354,7 @@ export function AiSettingsPanel() {
             htmlFor="ai-provider"
             className="text-[11px] font-medium text-ink"
           >
-            Provider
+            AI 引擎（Provider）
           </label>
           <select
             id="ai-provider"
@@ -510,7 +528,7 @@ export function AiSettingsPanel() {
             htmlFor="ai-default-mode"
             className="text-[11px] font-medium text-ink"
           >
-            默认模式
+            默认学习笔记模式
           </label>
           <select
             id="ai-default-mode"
@@ -520,13 +538,28 @@ export function AiSettingsPanel() {
             }
             className="h-9 w-full rounded-lg border border-line bg-card px-2.5 text-[12.5px] text-ink focus:border-accent/50 focus:outline-none focus:ring-2 focus:ring-accent/15"
           >
-            {modes.map((mode) => (
-              <option key={mode.id} value={mode.id}>
-                {mode.name}
-                {mode.custom ? "（自定义）" : ""}
-              </option>
+            {groupedModes.map(({ category, items }) => (
+              <optgroup key={category.id} label={category.label}>
+                {items.map((mode) => {
+                  const zhName = modeDisplayName(mode);
+                  const enName = modeEnglishName(mode);
+                  return (
+                    <option key={mode.id} value={mode.id}>
+                      {mode.custom
+                        ? `${zhName}（自定义）`
+                        : enName
+                          ? `${zhName} · ${enName}`
+                          : zhName}
+                    </option>
+                  );
+                })}
+              </optgroup>
             ))}
           </select>
+          <p className="text-[10px] leading-relaxed text-faint">
+            {modeDisplayDescription(defaultMode) ||
+              "新建或选词建链时默认选中的风格；使用其他模式后也会自动记住上次选择。"}
+          </p>
         </div>
 
         {showMissingGuide ? (

@@ -20,6 +20,7 @@ export function App() {
   const paletteOpen = useUiStore((state) => state.paletteOpen);
   const generateOpen = useUiStore((state) => state.generateOpen);
   const inlineActionOpen = useUiStore((state) => state.inlineActionOpen);
+  const analyzeNoteOpen = useUiStore((state) => state.analyzeNoteOpen);
   const clipOpen = useUiStore((state) => state.clipOpen);
   const linkNoteOpen = useUiStore((state) => state.linkNoteOpen);
   const backlinksOpen = useUiStore((state) => state.backlinksOpen);
@@ -115,8 +116,16 @@ export function App() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      // 生成/剪藏/建链对话框打开时，快捷键交给对话框自己处理。
-      if (generateOpen || inlineActionOpen || clipOpen || linkNoteOpen) return;
+      // 生成/剪藏/建链/复盘对话框打开时，快捷键交给对话框自己处理。
+      if (
+        generateOpen ||
+        inlineActionOpen ||
+        analyzeNoteOpen ||
+        clipOpen ||
+        linkNoteOpen
+      ) {
+        return;
+      }
 
       const mod = event.metaKey || event.ctrlKey;
       const key = event.key.toLowerCase();
@@ -150,7 +159,15 @@ export function App() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [paletteOpen, generateOpen, inlineActionOpen, clipOpen, linkNoteOpen, backlinksOpen]);
+  }, [
+    paletteOpen,
+    generateOpen,
+    inlineActionOpen,
+    analyzeNoteOpen,
+    clipOpen,
+    linkNoteOpen,
+    backlinksOpen,
+  ]);
 
   let content;
   if (status === "idle" || (status === "loading" && noteCount === 0)) {

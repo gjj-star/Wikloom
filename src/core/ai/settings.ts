@@ -26,6 +26,7 @@ export interface AiSettings {
   customModel: string;
   customArgs: string[];
   defaultModeId: string;
+  lastModeId: string;
   customModes: CustomMode[];
 }
 
@@ -45,6 +46,7 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   customModel: "",
   customArgs: [],
   defaultModeId: "",
+  lastModeId: "",
   customModes: [],
 };
 
@@ -111,6 +113,7 @@ export function normalizeAiSettings(value: unknown): AiSettings {
       raw.defaultModeId,
       DEFAULT_AI_SETTINGS.defaultModeId,
     ),
+    lastModeId: asString(raw.lastModeId, DEFAULT_AI_SETTINGS.lastModeId),
     customModes: normalizeCustomModes(raw.customModes),
   };
 }

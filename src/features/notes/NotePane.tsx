@@ -8,6 +8,7 @@ import {
 import {
   AlertTriangle,
   BookOpen,
+  Brain,
   Check,
   ChevronRight,
   Copy,
@@ -34,12 +35,16 @@ import {
   saveActiveNote,
 } from "../../app/actions";
 import { Button } from "../../ui/Button";
-import { openContextMenu } from "../../ui/ContextMenu";
+import { openContextMenu, type ContextMenuItem } from "../../ui/ContextMenu";
 import { cn } from "../../ui/cn";
 import { EmptyState } from "../../ui/EmptyState";
 import { Kbd } from "../../ui/Kbd";
 import { Segmented } from "../../ui/Segmented";
 import { Skeleton } from "../../ui/Skeleton";
+import {
+  buildFullNoteStudyMenuItem,
+  buildSelectionAiMenuItems,
+} from "../ai/aiContextMenu";
 import { CodeEditor } from "../editor/CodeEditor";
 import {
   getEditorSelection,
@@ -117,10 +122,12 @@ export function NotePane() {
   const proseStyle = { "--prose-size": `${proseSize}px` } as CSSProperties;
   const articleRef = useRef<HTMLElement>(null);
   const markdownRef = useRef<HTMLDivElement>(null);
-  const pendingReadingLinkRef = useRef<{
+  const pendingReadingActionRef = useRef<{
     text: string;
     occurrence: number;
     startOffset: number;
+    kind: "link" | "inline";
+    presetActionId?: string;
   } | null>(null);
   const renderedBody = useMemo(
     () =>
@@ -131,23 +138,27 @@ export function NotePane() {
   );
 
   useEffect(() => {
-    pendingReadingLinkRef.current = null;
+    pendingReadingActionRef.current = null;
   }, [note?.id]);
 
-  // 阅读态发起建链：切到编辑态、找回同一处文字，再打开对话框。
+  // 阅读态发起建链或 AI 快捷改写：切到编辑态、找回同一处文字，再打开对应对话框。
   useEffect(() => {
-    if (mode !== "edit" || !pendingReadingLinkRef.current) return;
-    const pending = pendingReadingLinkRef.current;
+    if (mode !== "edit" || !pendingReadingActionRef.current) return;
+    const pending = pendingReadingActionRef.current;
     const frame = window.requestAnimationFrame(() => {
-      if (pendingReadingLinkRef.current !== pending) return;
-      pendingReadingLinkRef.current = null;
+      if (pendingReadingActionRef.current !== pending) return;
+      pendingReadingActionRef.current = null;
       const located = locateTextInActiveEditor(
         pending.text,
         pending.occurrence,
         pending.startOffset,
       );
       if (located.ok) {
-        useUiStore.getState().openLinkNote();
+        if (pending.kind === "link") {
+          useUiStore.getState().openLinkNote();
+        } else {
+          useUiStore.getState().openInlineAction(pending.presetActionId);
+        }
       } else {
         useUiStore.getState().showToast(located.reason, "error");
       }
@@ -160,7 +171,7 @@ export function NotePane() {
     if (!selection?.text.trim()) {
       useUiStore
         .getState()
-        .showToast("先在正文里选中一段文字，再执行内联动作。");
+        .showToast("先在正文里选中一段文字，再执行 AI 快捷改写与增强。");
       return;
     }
     useUiStore.getState().openInlineAction();
@@ -244,8 +255,27 @@ export function NotePane() {
   function handleReadingContextMenu(event: ReactMouseEvent<HTMLElement>) {
     const domSelection = window.getSelection();
     const selected = domSelection?.toString().trim() ?? "";
+
+    // 无选区时也提供整篇 AI 复盘/出题与新建 AI 笔记入口，避免右键一片空白。
     if (!selected) {
-      event.preventDefault();
+      const emptyItems: ContextMenuItem[] = [
+        buildFullNoteStudyMenuItem({
+          onAnalyzeNote: () => useUiStore.getState().openAnalyzeNote(),
+        }),
+        {
+          label: "AI 生成知识笔记…",
+          description: "按 22 种学习模式或融合风格生成一篇新笔记",
+          icon: <Sparkles size={13} />,
+          onSelect: () => useUiStore.getState().openGenerate(),
+        },
+        {
+          label: "全选正文",
+          icon: <Maximize2 size={13} />,
+          separatorBefore: true,
+          onSelect: selectReadingAll,
+        },
+      ];
+      openContextMenu(event, emptyItems);
       return;
     }
 
@@ -271,26 +301,35 @@ export function NotePane() {
       }
     }
 
-    const items = [
+    const items: ContextMenuItem[] = [
       ...(insideBody
-        ? [
-            {
-              label: "创建双链笔记…",
-              icon: <Link2 size={13} />,
-              onSelect: () => {
-                pendingReadingLinkRef.current = {
-                  text: selected,
-                  occurrence,
-                  startOffset: renderedBody.offset,
-                };
-                setMode("edit");
-              },
+        ? buildSelectionAiMenuItems({
+            selectedText: selected,
+            onCreateLinkNote: () => {
+              pendingReadingActionRef.current = {
+                text: selected,
+                occurrence,
+                startOffset: renderedBody.offset,
+                kind: "link",
+              };
+              setMode("edit");
             },
-          ]
+            onOpenInlineDialog: (presetActionId) => {
+              pendingReadingActionRef.current = {
+                text: selected,
+                occurrence,
+                startOffset: renderedBody.offset,
+                kind: "inline",
+                presetActionId,
+              };
+              setMode("edit");
+            },
+          })
         : []),
       {
         label: "复制",
         icon: <Copy size={13} />,
+        separatorBefore: insideBody,
         onSelect: () => void copyReadingSelection(selected),
       },
       {
@@ -298,6 +337,10 @@ export function NotePane() {
         icon: <Maximize2 size={13} />,
         onSelect: selectReadingAll,
       },
+      buildFullNoteStudyMenuItem({
+        separatorBefore: true,
+        onAnalyzeNote: () => useUiStore.getState().openAnalyzeNote(),
+      }),
     ];
     openContextMenu(event, items);
   }
@@ -373,6 +416,20 @@ export function NotePane() {
             ariaLabel="正文模式"
           />
 
+          {mode === "read" && note ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="border border-line px-2 @[520px]:px-2.5"
+              icon={<Brain size={12} />}
+              aria-label="AI 复盘出题"
+              title="通读整篇笔记，在末尾生成分层复习题或主动回忆练习"
+              onClick={() => useUiStore.getState().openAnalyzeNote()}
+            >
+              <span className="hidden @[520px]:inline">AI 复盘</span>
+            </Button>
+          ) : null}
+
           {mode === "edit" && note ? (
             <>
               <Button
@@ -391,11 +448,11 @@ export function NotePane() {
                 variant="ghost"
                 className="border border-line px-2 @[480px]:px-2.5"
                 icon={<Sparkles size={12} />}
-                aria-label="AI 动作"
-                title="内联 AI 动作（先选中文字）"
+                aria-label="AI 改写"
+                title="AI 快捷改写与增强：展开、精简、补例子、画流程图或转代码（先选中文字）"
                 onClick={openInlineActions}
               >
-                <span className="hidden @[480px]:inline">AI 动作</span>
+                <span className="hidden @[480px]:inline">AI 改写</span>
               </Button>
               <Button
                 size="sm"

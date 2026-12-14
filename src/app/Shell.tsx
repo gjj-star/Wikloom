@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef } from "react";
 import { BacklinkDrawer } from "../features/links/BacklinkDrawer";
 import { ClipperPage } from "../features/clipper/ClipperPage";
 import { ClipDialog } from "../features/clipper/ClipDialog";
+import { AnalyzeNoteDialog } from "../features/ai/AnalyzeNoteDialog";
 import { GenerateNoteDialog } from "../features/ai/GenerateNoteDialog";
 import { InlineActionDialog } from "../features/ai/InlineActionDialog";
 import { CreateLinkNoteDialog } from "../features/ai/CreateLinkNoteDialog";
@@ -95,6 +96,7 @@ export function Shell() {
       <GenerateNoteDialog />
       <InlineActionDialog />
       <CreateLinkNoteDialog />
+      <AnalyzeNoteDialog />
       <ClipDialog />
     </div>
   );

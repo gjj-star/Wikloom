@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
 import modeCopyDoc from "../../../docs/mode-copy.zh.md?raw";
-import { NOTE_MODES } from "./prompt";
-import { modeDisplayDescription, modeDisplayName } from "./modeCopy";
+import { INLINE_ACTIONS, NOTE_MODES } from "./prompt";
+import {
+  inlineActionDefaultInsertion,
+  inlineActionDisplayDescription,
+  inlineActionDisplayName,
+  MODE_CATEGORIES,
+  modeCategory,
+  modeDisplayDescription,
+  modeDisplayName,
+} from "./modeCopy";
 
 describe("modeCopy", () => {
-  it("provides a Chinese name and one-sentence description for every built-in mode", () => {
+  it("provides a Chinese name, description, and category for every built-in mode", () => {
+    const validCategories = new Set(MODE_CATEGORIES.map((item) => item.id));
     for (const mode of NOTE_MODES) {
       const name = modeDisplayName(mode);
       const description = modeDisplayDescription(mode);
@@ -12,7 +21,24 @@ describe("modeCopy", () => {
       expect(description.trim(), mode.id).not.toBe("");
       expect(name, mode.id).toMatch(/[\u4e00-\u9fff]/);
       expect(description, mode.id).toMatch(/[\u4e00-\u9fff]/);
+      expect(validCategories.has(modeCategory(mode)), mode.id).toBe(true);
     }
+  });
+
+  it("provides a Chinese name, description, and default insertion mode for every inline action", () => {
+    for (const action of INLINE_ACTIONS) {
+      const name = inlineActionDisplayName(action);
+      const description = inlineActionDisplayDescription(action);
+      const insertion = inlineActionDefaultInsertion(action);
+      expect(name.trim(), action.id).not.toBe("");
+      expect(description.trim(), action.id).not.toBe("");
+      expect(name, action.id).toMatch(/[\u4e00-\u9fff]/);
+      expect(description, action.id).toMatch(/[\u4e00-\u9fff]/);
+      expect(["replace", "below"]).toContain(insertion);
+    }
+    expect(inlineActionDefaultInsertion(INLINE_ACTIONS.find((a) => a.id === "simplify")!)).toBe("replace");
+    expect(inlineActionDefaultInsertion(INLINE_ACTIONS.find((a) => a.id === "add-examples")!)).toBe("below");
+    expect(inlineActionDefaultInsertion(INLINE_ACTIONS.find((a) => a.id === "add-diagram")!)).toBe("below");
   });
 
   it("keeps docs/mode-copy.zh.md in sync with the built-in mode list", () => {
