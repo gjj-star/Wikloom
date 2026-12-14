@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wikloom — 把零散笔记，织成自己的知识网</title>
+    <meta
+      name="description"
+      content="Wikloom 是一款本地优先的个人知识库桌面应用：纯 Markdown + YAML frontmatter 原件存储、选词 AI 生成并原位双链、应用内网页剪藏、全库关系图与三栏可调宽。"
+    />
+    <link rel="icon" type="image/png" href="./assets/favicon.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      // 首帧同步主题，避免浅/深色切换闪烁。
+      (function () {
+        try {
+          var saved = localStorage.getItem("wikloom-site-theme");
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (saved === "dark" || (!saved && prefersDark)) {
+            document.documentElement.classList.add("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body id="top">
+    <!-- 顶部粘性导航 + 阅读进度条 -->
+    <header class="site-header" data-header>
+      <div class="container header-inner">
+        <a href="#top" class="brand" aria-label="Wikloom 首页">
+          <img
+            src="./assets/icon-app.png"
+            alt=""
+            width="30"
+            height="30"
+            class="brand-icon"
+          />
+          <span class="brand-text">
+            <strong class="brand-name">Wikloom</strong>
+            <span class="brand-sub">LOCAL KNOWLEDGE</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="主导航">
+          <a href="#why" data-nav-link="why">理念</a>
+          <a href="#workflow" data-nav-link="workflow">选词建链</a>
+          <a href="#features" data-nav-link="features">核心能力</a>
+          <a href="#graph" data-nav-link="graph">关系图谱</a>
+          <a href="#local-first" data-nav-link="local-first">本地与安全</a>
+          <a href="#download" data-nav-link="download">下载</a>
+          <a href="#faq" data-nav-link="faq">问答</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="themeToggle"
+            aria-label="切换浅色或深色主题"
+            title="切换暖纸浅色 / 暖黑深色"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <a
+            href="https://github.com/gjj-star/Wikloom"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="icon-btn"
+            aria-label="GitHub 仓库"
+            title="查看 GitHub 源码"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+          </a>
+
+          <a href="#download" class="btn btn-primary btn-sm header-cta">
+            获取桌面版
+            <span aria-hidden="true">→</span>
+          </a>
+
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobileMenuBtn"
+            aria-label="打开导航菜单"
+            aria-expanded="false"
+            aria-controls="mobileDrawer"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </header>
+
+    <!-- 移动端抽屉导航 -->
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <nav class="mobile-drawer-nav" aria-label="移动端导航">
+        <a href="#why">理念</a>
+        <a href="#workflow">选词建链</a>
+        <a href="#features">核心能力</a>
+        <a href="#graph">关系图谱</a>
+        <a href="#local-first">本地与安全</a>
+        <a href="#download">下载与版本</a>
+        <a href="#faq">常见问题</a>
+        <a href="#download" class="btn btn-primary mobile-cta">获取 Windows 桌面版 →</a>
+      </nav>
+    </div>
+
+    <!-- 右侧章节刻度（宽屏显示） -->
+    <aside class="chapter-rail" aria-label="页面章节">
+      <a href="#top" data-rail="top" title="概览"><span class="rail-dot"></span><span class="rail-label">概览</span></a>
+      <a href="#why" data-rail="why" title="理念"><span class="rail-dot"></span><span class="rail-label">理念</span></a>
+      <a href="#workflow" data-rail="workflow" title="选词建链"><span class="rail-dot"></span><span class="rail-label">建链</span></a>
+      <a href="#features" data-rail="features" title="核心能力"><span class="rail-dot"></span><span class="rail-label">能力</span></a>
+      <a href="#graph" data-rail="graph" title="关系图谱"><span class="rail-dot"></span><span class="rail-label">图谱</span></a>
+      <a href="#local-first" data-rail="local-first" title="本地与安全"><span class="rail-dot"></span><span class="rail-label">架构</span></a>
+      <a href="#download" data-rail="download" title="下载"><span class="rail-dot"></span><span class="rail-label">下载</span></a>
+      <a href="#faq" data-rail="faq" title="问答"><span class="rail-dot"></span><span class="rail-label">问答</span></a>
+    </aside>
+
+    <main>
+      <!-- ==================== HERO ==================== -->
+      <section class="hero" data-section="top">
+        <div class="hero-grid-bg" aria-hidden="true"></div>
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              <span>v0.5.0 · Tauri 2 原生桌面端 · 本地优先 Markdown 知识库</span>
+            </div>
+
+            <h1 class="hero-title">
+              把零散笔记，<br />
+              <span class="hero-accent">织成自己的知识网。</span>
+            </h1>
+
+            <p class="hero-lead">
+              每篇笔记就是你硬盘里的一份纯 <code>.md</code> 文件。阅读时顺手选词、借助你自己的 AI 生成并原位写入 <code>[[双链]]</code>、在全库图谱里看见思想脉络——无需云账号，文件永远属于你。
+            </p>
+
+            <div class="hero-ctas">
+              <a href="#download" class="btn btn-primary btn-lg">
+                获取 Windows 桌面版
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href="#workflow" class="btn btn-secondary btn-lg">
+                先体验选词建链
+              </a>
+              <a
+                href="https://github.com/gjj-star/Wikloom"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-ghost btn-lg"
+              >
+                GitHub 源码
+              </a>
+            </div>
+
+            <ul class="hero-facts" aria-label="核心规格">
+              <li><strong>纯本地原件</strong><span>Markdown + frontmatter</span></li>
+              <li><strong>15.5 MB</strong><span>Tauri 2 / WebView2 原生壳</span></li>
+              <li><strong>24 套模式</strong><span>自带 CLI / Ollama 引擎</span></li>
+              <li><strong>108 项测试</strong><span>Vitest + Rust 自动化覆盖</span></li>
+            </ul>
+          </div>
+
+          <!-- 交互式桌面端产品画框 -->
+          <div class="hero-stage reveal">
+            <div class="stage-tabs" role="tablist" aria-label="产品界面视图切换">
+              <button type="button" role="tab" aria-selected="true" class="stage-tab is-active" data-stage-tab="reading">
+                阅读与反链
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage-tab="link">
+                选词建链预览
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage-tab="editing">
+                CodeMirror 编辑
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage-tab="graph">
+                全库关系图
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-stage-tab="clipper">
+                网页剪藏
+              </button>
+            </div>
+
+            <div class="window-frame">
+              <div class="window-chrome">
+                <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="window-title" id="stageWindowTitle">Wikloom — 编辑器与阅读态 · 暖纸阅读与反链抽屉</span>
+                <span class="window-kbd" id="stageWindowKbd"><kbd>Ctrl</kbd> <kbd>E</kbd> 切换编辑</span>
+              </div>
+              <button
+                type="button"
+                class="window-screen-btn"
+                id="stageZoomBtn"
+                aria-label="放大查看当前界面截图"
+                title="点击放大查看高清截图"
+              >
+                <img
+                  id="stageImg"
+                  src="./assets/screen-reading-light.png"
+                  alt="Wikloom 桌面端界面：三栏暖纸阅读态与右侧反向链接抽屉"
+                  width="1440"
+                  height="900"
+                />
+                <span class="zoom-hint" aria-hidden="true">点击放大</span>
+              </button>
+              <div class="window-caption">
+                <p id="stageCaption">
+                  默认阅读态专注排版与跳转，右侧反链抽屉同时聚合显式「引用」与正文「提及」，栏间分隔条支持实时拖宽与双击复位。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 01 WHY WIKLOOM ==================== -->
+      <section class="section" id="why" data-section="why">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="section-num">01 / 理念</span>
+            <h2>写下的东西很多，<br />真正连起来的却很少。</h2>
+            <p class="section-sub">
+              Wikloom 不是又一个云端文档桶，也不是堆满插件的复杂编辑器。它把「读懂一个概念、顺手写进本地知识网」压缩到最自然的一次选词动作里。
+            </p>
+          </div>
+
+          <div class="persona-grid">
+            <article class="persona-card reveal">
+              <span class="persona-tag">深度学习者</span>
+              <h3>读到生词就想拆透，但不想打断阅读</h3>
+              <p>
+                在论文、技术文档或笔记里遇到陌生概念，以往要切去浏览器搜索、再手动建文件、复制粘贴回来。现在选中词右键生成并自动替换成 <code>[[双链]]</code>，思绪不断线。
+              </p>
+            </article>
+            <article class="persona-card reveal">
+              <span class="persona-tag">开发者与写作者</span>
+              <h3>想要纯文本的掌控感，又要顺手的排版</h3>
+              <p>
+                所有笔记都是你指定文件夹里的普通 <code>.md</code> 文件，附标准 YAML frontmatter，随时可用 Git、VS Code 或任何工具打开；在 Wikloom 里则享受暖纸阅读态、表格与 KaTeX 公式。
+              </p>
+            </article>
+            <article class="persona-card reveal">
+              <span class="persona-tag">资料收藏者</span>
+              <h3>网址存了一堆，过两天就失效或吃灰</h3>
+              <p>
+                贴进 URL 即可在应用内完成正文抽取与预览，连中文 GBK 老网页和懒加载配图都自动还原为干净的本地 Markdown，并记录 <code>source_url</code> 与 <code>clipped_at</code>。
+              </p>
+            </article>
+          </div>
+
+          <div class="contrast-panel reveal">
+            <div class="contrast-col contrast-old">
+              <h3>零散笔记与封闭云服务的日常</h3>
+              <ul>
+                <li>笔记锁在云端私有数据库里，离开客户端导出破碎，断网甚至打不开。</li>
+                <li>AI 对话散落在几十个网页标签页里，聊完即忘，进不了个人知识体系。</li>
+                <li>装了一堆插件调了半天配置，真正坐下来写字反而耗尽耐心。</li>
+                <li>窗口一缩窄，正文就被侧栏和面板挤成竖排，写字和预览互相打架。</li>
+              </ul>
+            </div>
+            <div class="contrast-col contrast-new">
+              <h3>Wikloom 的做法</h3>
+              <ul>
+                <li><strong>文件夹即知识库</strong>：纯 <code>.md</code> 原件 + 临时文件 <code>rename</code> 原子写，数据永不离手。</li>
+                <li><strong>选词即建链</strong>：把 AI 生成直接锚定到正文词句上，预览确认后落盘并双向关联。</li>
+                <li><strong>开箱即用</strong>：首启只需选一个文件夹，不配置 AI 也能完整离线读写、搜索、画图谱。</li>
+                <li><strong>克制而扎实</strong>：三栏可调宽与窄窗自动让位，确保核心正文区始终留出 ≥ 360px 呼吸空间。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 02 INTERACTIVE WORKFLOW ==================== -->
+      <section class="section section-tinted" id="workflow" data-section="workflow">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="section-num">02 / 核心流程</span>
+            <h2>选中一个词，织出一条双向链接。</h2>
+            <p class="section-sub">
+              试着点击下方正文里任意一个带虚线底纹的词，选一种学习模式，亲自走一遍 Wikloom 标志性的「选词 → 预览 → 原子落盘 → 原位建链」闭环。
+            </p>
+          </div>
+
+          <!-- 可交互选词建链体验台 -->
+          <div class="loom-demo reveal" id="loomDemo">
+            <div class="loom-pane loom-source">
+              <div class="loom-pane-bar">
+                <span class="loom-breadcrumb">我的知识库 / <strong>理解递归.md</strong></span>
+                <span class="loom-badge" id="demoBacklinkCount">反链引用 · 1</span>
+              </div>
+
+              <div class="loom-article">
+                <h4>理解递归</h4>
+                <p class="loom-meta">点击下方高亮词条，体验原位创建双链笔记（已建链词条可悬停预览）：</p>
+                <p class="loom-body" id="demoParagraph">
+                  递归并不是神秘的魔法，它只是把大问题交给规模更小的自己。每当函数调用自身，运行时都会把当前现场压进
+                  <span class="demo-term-slot" data-term="callstack">
+                    <button type="button" class="demo-phrase is-selected" data-pick="callstack">调用栈</button>
+                  </span>
+                  ，直到触发明确的
+                  <span class="demo-term-slot" data-term="basecase">
+                    <button type="button" class="demo-phrase" data-pick="basecase">基准情形</button>
+                  </span>
+                  才逐层返回结果。如果递归调用恰好出现在函数最后一步，编译器甚至可以通过
+                  <span class="demo-term-slot" data-term="tailrec">
+                    <button type="button" class="demo-phrase" data-pick="tailrec">尾递归优化</button>
+                  </span>
+                  复用同一栈帧，避免栈溢出。
+                </p>
+
+                <!-- 悬停卡片演示 -->
+                <div class="demo-hover-popover" id="demoPopover" hidden>
+                  <div class="demo-popover-head">
+                    <strong id="demoPopoverTitle">调用栈</strong>
+                    <span class="demo-popover-tags" id="demoPopoverTags">#AI #建链</span>
+                  </div>
+                  <p id="demoPopoverExcerpt"></p>
+                  <span class="demo-popover-foot">悬停 350ms 预览 · 点击直达原笔记</span>
+                </div>
+              </div>
+
+              <div class="loom-source-foot">
+                <span class="loom-status" id="demoStatus">已选中「调用栈」——在右侧选择模式并生成双链笔记。</span>
+                <button type="button" class="btn-link" id="demoUndoBtn" hidden>
+                  <kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销该链接
+                </button>
+              </div>
+            </div>
+
+            <div class="loom-pane loom-dialog">
+              <div class="loom-pane-bar">
+                <span class="loom-dialog-title">创建双链笔记</span>
+                <span class="loom-provider-pill">本地 CLI / Ollama · 预览后写入</span>
+              </div>
+
+              <div class="loom-dialog-body">
+                <div class="loom-field">
+                  <span class="loom-label">当前选词（将写入目标文件）</span>
+                  <div class="loom-target-row">
+                    <code class="loom-file-pill" id="demoFilePath">调用栈.md</code>
+                    <span class="loom-meta-chip" id="demoSourceTag">source_note: 理解递归</span>
+                  </div>
+                </div>
+
+                <div class="loom-field">
+                  <span class="loom-label">学习模式（内置 24 套提示词，节选 3 套体验）</span>
+                  <div class="loom-modes" role="radiogroup" aria-label="选择学习模式">
+                    <button type="button" role="radio" aria-checked="true" class="mode-pill is-active" data-mode="feynman">费曼教学</button>
+                    <button type="button" role="radio" aria-checked="false" class="mode-pill" data-mode="card">概念速卡</button>
+                    <button type="button" role="radio" aria-checked="false" class="mode-pill" data-mode="socratic">苏格拉底追问</button>
+                  </div>
+                </div>
+
+                <div class="loom-preview-box">
+                  <div class="loom-frontmatter" id="demoFrontmatter"></div>
+                  <div class="loom-preview-content" id="demoPreviewContent"></div>
+                </div>
+
+                <div class="loom-dialog-actions">
+                  <button type="button" class="btn btn-primary" id="demoCommitBtn">
+                    创建并插入 [[调用栈]]
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="demoResetBtn">
+                    重置演示
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ol class="steps-strip">
+            <li class="reveal">
+              <span class="step-idx">01</span>
+              <h4>阅读或编辑态随时选词</h4>
+              <p>阅读态右键直接定位回源码，智能跳过 URL、代码与 <code>[[目标|别名]]</code> 隐藏段，同名多处只改选中那一处。</p>
+            </li>
+            <li class="reveal">
+              <span class="step-idx">02</span>
+              <h4>24 种模式 + 自定义模板</h4>
+              <p>费曼讲解、概念卡、类比拆解、心智模型等 24 套模式开箱即用，也可按自己的学习习惯增改自定义模式。</p>
+            </li>
+            <li class="reveal">
+              <span class="step-idx">03</span>
+              <h4>先预览，确认再落盘</h4>
+              <p>写入前清晰展示目标标题、标签与正文开头；已有同名笔记时可选择「复用已有」或「新建并加序号」。</p>
+            </li>
+            <li class="reveal">
+              <span class="step-idx">04</span>
+              <h4>事务回写，可安全撤销</h4>
+              <p>通过 CodeMirror 事务替换为 <code>[[标题]]</code>，按 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 可撤销链接，新创建的笔记文件不会误删。</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ==================== 03 CAPABILITIES BENTO ==================== -->
+      <section class="section" id="features" data-section="features">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="section-num">03 / 核心能力</span>
+            <h2>克制而完整的案头工作台。</h2>
+            <p class="section-sub">
+              每一项能力都来自真实使用反馈与逐项验收，没有华而不实的噱头，只保留每天写字、阅读和整理都会用到的细节。
+            </p>
+          </div>
+
+          <div class="bento-grid">
+            <!-- 宽卡：三栏可调宽交互沙盒 -->
+            <article class="bento-card bento-wide reveal">
+              <div class="bento-head">
+                <div>
+                  <span class="card-kicker">L1–L3 已完成 · Tauri 真机实测</span>
+                  <h3>三栏可调宽，窗口再窄也不挤正文</h3>
+                  <p>
+                    侧栏、笔记列表与反链抽屉三处分隔条均可自由拖动、键盘微调与双击复位，宽度自动记忆。窗口变窄时按确定顺序让位：先临时收起反链抽屉，再临时压缩列表，正文区始终保底 ≥ 360px。
+                  </p>
+                </div>
+                <div class="sandbox-presets" role="group" aria-label="模拟窗口宽度">
+                  <button type="button" class="preset-btn is-active" data-sim-width="1440">1440px</button>
+                  <button type="button" class="preset-btn" data-sim-width="960">960px</button>
+                  <button type="button" class="preset-btn" data-sim-width="820">820px</button>
+                </div>
+              </div>
+
+              <div class="mini-layout-sandbox" id="layoutSandbox">
+                <div class="mini-shell" id="miniShell">
+                  <div class="mini-pane mini-sidebar" id="miniSidebar">
+                    <span>侧栏</span>
+                    <em id="miniSidebarVal">220px</em>
+                  </div>
+                  <div
+                    class="mini-splitter"
+                    id="miniSplitter1"
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label="拖动体验侧栏调宽"
+                    tabindex="0"
+                    title="拖动调整宽度，双击复位"
+                  ></div>
+                  <div class="mini-pane mini-list" id="miniList">
+                    <span>笔记列表</span>
+                    <em id="miniListVal">320px</em>
+                  </div>
+                  <div
+                    class="mini-splitter"
+                    id="miniSplitter2"
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label="拖动体验笔记列表调宽"
+                    tabindex="0"
+                    title="拖动调整宽度，双击复位"
+                  ></div>
+                  <div class="mini-pane mini-main" id="miniMain">
+                    <span>正文 / 编辑器（保底 ≥360px）</span>
+                    <em id="miniMainVal">542px</em>
+                  </div>
+                  <div class="mini-pane mini-drawer" id="miniDrawer">
+                    <span>反链抽屉</span>
+                    <em id="miniDrawerVal">340px</em>
+                  </div>
+                </div>
+                <p class="sandbox-note" id="sandboxNote">
+                  1440px 宽屏：三栏与反链抽屉全部舒展显示；可拖动中间两条蓝线或点击上方视口预设体验窄窗让位（双击分隔条复位）。
+                </p>
+              </div>
+            </article>
+
+            <!-- 卡片 2：链接预览与断链补建 -->
+            <article class="bento-card reveal">
+              <span class="card-kicker">v0.4.1 · 悬停即见上下文</span>
+              <h3>链接悬停预览与断链一键补建</h3>
+              <p>
+                阅读态或反链抽屉里悬停 350ms 即可浮现摘要卡片，展示标签、更新时间与 200 字纯文本摘要；遇到尚未创建的断链，可直接新建空白笔记或调用 AI 补全。
+              </p>
+              <button type="button" class="card-shot-btn" data-zoom-src="./assets/screen-hover-card.png" data-zoom-alt="链接悬停 350ms 浮现预览卡片">
+                <img src="./assets/screen-hover-card.png" alt="链接悬停预览卡片截图" loading="lazy" />
+              </button>
+            </article>
+
+            <!-- 卡片 3：网页剪藏 -->
+            <article class="bento-card reveal">
+              <span class="card-kicker">M4 · Rust 侧安全抓取</span>
+              <h3>贴入链接，干净收进本地 Markdown</h3>
+              <p>
+                Rust 侧完成 HTTP/HTTPS 抓取与防 SSRF 内网拦截，自动识别 UTF-8 与中文 GBK 编码；Defuddle 抽取正文并还原懒加载图片为绝对链接，预览确认后原子落盘。
+              </p>
+              <button type="button" class="card-shot-btn" data-zoom-src="./assets/screen-clipper.png" data-zoom-alt="网页剪藏抽取正文预览">
+                <img src="./assets/screen-clipper.png" alt="网页剪藏预览对话框截图" loading="lazy" />
+              </button>
+            </article>
+
+            <!-- 卡片 4：自带 AI -->
+            <article class="bento-card reveal">
+              <span class="card-kicker">M3 · BYO AI Engine</span>
+              <h3>接入你手边的 AI，不绑任何云订阅</h3>
+              <p>
+                原生支持 <strong>Claude Code</strong>、<strong>Codex</strong>、<strong>Gemini CLI</strong>、本地 <strong>Ollama</strong> 与自定义 CLI，设置页一键检测、测试与随时取消。还内置 9 个编辑器选区内联动作（精简、扩写、改写等）。
+              </p>
+              <div class="chip-row">
+                <span class="chip">Claude Code</span>
+                <span class="chip">Codex</span>
+                <span class="chip">Gemini CLI</span>
+                <span class="chip">Ollama</span>
+                <span class="chip">自定义 CLI</span>
+              </div>
+            </article>
+
+            <!-- 卡片 5：阅读 / 编辑双态 -->
+            <article class="bento-card reveal">
+              <span class="card-kicker">M1–M2 · 纸面阅读与原子落盘</span>
+              <h3>阅读优先，写作丝滑，保存可靠</h3>
+              <p>
+                阅读态支持 GFM 表格与 KaTeX 数学公式；<kbd>Ctrl</kbd>+<kbd>E</kbd> 切入 CodeMirror 6 编辑态，800ms 自动保存 + <kbd>Ctrl</kbd>+<kbd>S</kbd> 立即落盘；目录只读或写入失败时保留内存草稿并在关窗前二次确认。
+              </p>
+              <div class="chip-row">
+                <span class="chip">GFM 表格</span>
+                <span class="chip">KaTeX 公式</span>
+                <span class="chip">CodeMirror 6</span>
+                <span class="chip">失败保草稿</span>
+              </div>
+            </article>
+
+            <!-- 卡片 6：搜索与命令面板 -->
+            <article class="bento-card reveal">
+              <span class="card-kicker">快捷键驱动</span>
+              <h3>命令面板、反链提及与场景右键</h3>
+              <p>
+                <kbd>Ctrl</kbd>+<kbd>K</kbd> 秒搜标题、标签与正文或执行任意动作；反链面板自动区分显式「引用」与正文自然「提及」；列表、阅读、编辑、反链各配独立右键菜单。
+              </p>
+              <div class="chip-row">
+                <span class="chip"><kbd>Ctrl</kbd> <kbd>K</kbd> 命令面板</span>
+                <span class="chip"><kbd>Ctrl</kbd> <kbd>N</kbd> 新建</span>
+                <span class="chip"><kbd>Ctrl</kbd> <kbd>S</kbd> 保存</span>
+              </div>
+            </article>
+
+            <!-- 卡片 7：暖纸与暖黑双主题 -->
+            <article class="bento-card reveal">
+              <span class="card-kicker">低对比护眼配色</span>
+              <h3>暖纸浅色 × 暖黑深色，久读不刺眼</h3>
+              <p>
+                摒弃惨白底色与刺眼纯黑，正文宽度收敛在 60–75 字符、行高 1.9；一套暖纸钴蓝适合日间批读，一套低对比暖黑适合夜间长写，图谱画布随主题即时联动。
+              </p>
+              <div class="chip-row">
+                <button type="button" class="btn btn-secondary btn-sm" data-theme-switch>
+                  切换当前页面主题体验
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 04 KNOWLEDGE GRAPH ==================== -->
+      <section class="section section-tinted" id="graph" data-section="graph">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="section-num">04 / 关系图谱</span>
+            <h2>所有双链，一览全库脉络。</h2>
+            <p class="section-sub">
+              直接由内存索引实时推导，不建冗余数据库、不拖慢首屏加载。试着在下方交互图谱中悬停或点击任意节点，感受直接邻居高亮与边提示。
+            </p>
+          </div>
+
+          <div class="graph-showcase reveal">
+            <div class="graph-canvas-card">
+              <div class="graph-canvas-bar">
+                <span>交互式知识图谱预览</span>
+                <span class="graph-hint" id="graphHint">悬停或点击节点查看邻居关系</span>
+              </div>
+
+              <div class="graph-svg-wrap">
+                <svg
+                  id="miniGraphSvg"
+                  viewBox="0 0 640 400"
+                  role="img"
+                  aria-label="Wikloom 交互式知识关系图谱预览"
+                ></svg>
+                <div class="graph-edge-tooltip" id="graphTooltip" hidden></div>
+              </div>
+
+              <div class="graph-inspector" id="graphInspector">
+                <div class="inspector-main">
+                  <strong id="inspectorTitle">欢迎使用 Wikloom</strong>
+                  <span id="inspectorMeta">中心节点 · 4 条连接 · 标签 #入门 #M1</span>
+                </div>
+                <p id="inspectorDesc">点击或悬停任意节点，高亮其直接相连的上下游笔记；在桌面端点击节点即可直接跳入阅读态。</p>
+              </div>
+            </div>
+
+            <div class="graph-details">
+              <div class="graph-pillar">
+                <span class="pillar-num">一</span>
+                <div>
+                  <h4>独立全宽路由，路由级按需懒加载</h4>
+                  <p>图谱拥有独立全宽页面，不挤压三栏写作空间；Cytoscape 引擎仅在切入图谱时按需加载，不增加首屏启动负担。</p>
+                </div>
+              </div>
+              <div class="graph-pillar">
+                <span class="pillar-num">二</span>
+                <div>
+                  <h4>坐标冻结与增量摆位，新增节点不漂移</h4>
+                  <p>编辑或新建笔记重算图谱时，所有已有节点坐标原地冻结，新节点自动贴近其已有邻居或围绕视口中心按黄金角展开。</p>
+                </div>
+              </div>
+              <div class="graph-pillar">
+                <span class="pillar-num">三</span>
+                <div>
+                  <h4>深浅双色自适应，边提示直见关联</h4>
+                  <p>画布色板直接取自 CSS 主题变量，切换深/浅色实时重绘且不重建实例；悬停连线可看方向与合并链接数。</p>
+                </div>
+              </div>
+
+              <div class="metrics-grid" aria-label="图谱实测性能指标">
+                <div class="metric-box">
+                  <strong class="metric-val" data-count="1559" data-suffix=" ms">1559 ms</strong>
+                  <span>千节点 / 五千边满画质首屏</span>
+                </div>
+                <div class="metric-box">
+                  <strong class="metric-val" data-count="44" data-suffix=" ms">44 ms</strong>
+                  <span>千节点悬浮高亮 p95 延迟</span>
+                </div>
+                <div class="metric-box">
+                  <strong class="metric-val" data-count="52.3" data-decimals="1" data-suffix=" FPS">52.3 FPS</strong>
+                  <span>千节点连续平移实测帧率</span>
+                </div>
+                <div class="metric-box">
+                  <strong class="metric-val">0</strong>
+                  <span>冗余磁盘数据库 / 外部请求</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 05 LOCAL-FIRST & SECURITY ==================== -->
+      <section class="section" id="local-first" data-section="local-first">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="section-num">05 / 本地与安全</span>
+            <h2>数据只留在你的硬盘里，<br />边界写进每一行 Rust 代码。</h2>
+            <p class="section-sub">
+              个人知识库会陪你很多年。Wikloom 从第一天就把数据主权与文件系统安全当作底线，而不是上线后才补的口号。
+            </p>
+          </div>
+
+          <div class="arch-diagram reveal" aria-label="数据流向与安全架构">
+            <div class="arch-node arch-node-local">
+              <span class="arch-badge">唯一事实源</span>
+              <h4>你的本地文件夹</h4>
+              <p>纯 <code>.md</code> 文件 + YAML frontmatter（<code>id</code> / <code>title</code> / <code>tags</code> / 时间戳），随时用任意编辑器读写或 Git 备份。</p>
+            </div>
+
+            <div class="arch-connector" aria-hidden="true">
+              <span>原子写 tmp+rename</span>
+              <div class="arch-line"></div>
+              <span>最小目录授权</span>
+            </div>
+
+            <div class="arch-node arch-node-core">
+              <span class="arch-badge">Tauri 2 + React 19</span>
+              <h4>Wikloom 桌面端</h4>
+              <p>静态 fs scope 为空，仅 Rust 系统选框 <code>pick_vault</code> 放行你选的目录；全链路校验越界与符号链接，离线完整可用。</p>
+            </div>
+
+            <div class="arch-connector" aria-hidden="true">
+              <span>显式触发 · 可随时取消</span>
+              <div class="arch-line"></div>
+              <span>SSRF / 内网 IP 拦截</span>
+            </div>
+
+            <div class="arch-node arch-node-ext">
+              <span class="arch-badge">可选外部交互</span>
+              <h4>本地 CLI / 网页剪藏</h4>
+              <p>AI 仅在你主动点击时调用你配置的本地 CLI 或 Ollama；网页剪藏在 Rust 侧执行，强制 20s / 5MB 上限并拒绝内网与 <code>file://</code>。</p>
+            </div>
+          </div>
+
+          <div class="trust-grid">
+            <article class="trust-card reveal">
+              <h4>零云端账号，零遥测</h4>
+              <p>没有注册墙、没有云端同步服务器、不上传你的笔记内容。断网状态下读写、搜索、双链、反链与图谱照常运行。</p>
+            </article>
+            <article class="trust-card reveal">
+              <h4>原子落盘 + 保存失败保草稿</h4>
+              <p>每次保存先写临时文件再原子重命名；遇到只读目录或权限报错时立即提示并锁住草稿，重新扫描和关窗都不会静默丢字。</p>
+            </article>
+            <article class="trust-card reveal">
+              <h4>最小权限路径守卫</h4>
+              <p>前端没有任何路径放权入口；Tauri 端逐级 <code>lstat</code> 拒绝符号链接与 <code>..</code> 越界，只接触你亲手授权的知识库目录。</p>
+            </article>
+            <article class="trust-card reveal">
+              <h4>不绑定未来，随时带走</h4>
+              <p>标准 Markdown 正文与通用 <code>[[双链]]</code> 语法，即便哪天不再使用 Wikloom，你的全部知识资产依然清晰可读。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 06 DOWNLOAD & CHANGELOG ==================== -->
+      <section class="section section-tinted" id="download" data-section="download">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="section-num">06 / 获取与演进</span>
+            <h2>立即开始，或从源码亲手构建。</h2>
+            <p class="section-sub">
+              Wikloom 完全开源，桌面端采用 Tauri 2 构建（Windows Release 仅约 15.5 MB），也支持在浏览器中启动内置内存演示库即刻试玩。
+            </p>
+          </div>
+
+          <div class="download-grid reveal">
+            <div class="download-card">
+              <div class="download-brand">
+                <img src="./assets/icon-app.png" alt="Wikloom 应用图标" width="52" height="52" />
+                <div>
+                  <h3>Wikloom 桌面版</h3>
+                  <p>Windows x64 · Tauri 2 + WebView2</p>
+                </div>
+              </div>
+
+              <div class="spec-pills">
+                <span>v0.5.0</span>
+                <span>Windows x64</span>
+                <span>Release ~15.5 MB</span>
+                <span>免费 · 无广告 · 无账号</span>
+                <span>纯本地 Markdown</span>
+              </div>
+
+              <p class="download-desc">
+                首启只需选择本地任意文件夹作为知识库。如果你想先零安装体验界面与双链图谱，也可以直接 <code>pnpm dev</code> 在浏览器里打开内置演示库。
+              </p>
+
+              <div class="download-actions">
+                <a
+                  href="https://github.com/gjj-star/Wikloom/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary btn-lg"
+                >
+                  前往 GitHub Releases
+                  <span aria-hidden="true">→</span>
+                </a>
+                <a
+                  href="https://github.com/gjj-star/Wikloom"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-secondary btn-lg"
+                >
+                  查看开源仓库
+                </a>
+              </div>
+              <p class="download-note">
+                提示：当前发布基线为 Windows（依赖系统内置 WebView2）；macOS / Linux 可从源码使用 Tauri 2 自行编译。
+              </p>
+            </div>
+
+            <div class="quickstart-card">
+              <div class="quickstart-head">
+                <span>从源码运行或构建</span>
+                <button type="button" class="copy-btn" data-copy-target="quickstartCode">
+                  复制命令
+                </button>
+              </div>
+              <pre id="quickstartCode"><code># 克隆仓库并安装依赖（Node >= 20.19, pnpm）
+git clone https://github.com/gjj-star/Wikloom.git
+cd Wikloom
+pnpm install
+
+# 浏览器演示模式（内存演示库 + localStorage）
+pnpm dev
+
+# 启动 Tauri 桌面端（读写本地真实文件夹，需 Rust）
+pnpm tauri dev
+
+# 构建 Release 桌面可执行文件
+pnpm tauri build --no-bundle</code></pre>
+              <div class="quickstart-foot">
+                <span>验证套件：<code>pnpm test</code>（103 项）· <code>cargo test</code>（5 项）</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 可折叠版本演进 -->
+          <div class="changelog reveal">
+            <h3 class="changelog-title">版本演进记录</h3>
+
+            <details class="changelog-item" open>
+              <summary>
+                <span class="ver-badge ver-latest">v0.5.0+</span>
+                <strong>全库关系图、三栏可调宽与复测加固</strong>
+                <span class="ver-meta">当前分支</span>
+              </summary>
+              <ul>
+                <li>交付全库关系图（独立路由、Cytoscape 路由懒加载、坐标冻结增量摆位、邻居高亮与边提示、千节点满画质首屏 1.56s）。</li>
+                <li>交付三栏可调宽 L1–L4（三处分隔条拖动、键盘调整、双击复位、窄窗三段让位保护 ≥360px 正文区与窄宽编辑顶栏适配）。</li>
+                <li>修复阅读态 <code>[[目标|别名]]</code> 选区错位、反链大小写一致、图谱前插节点邻近摆位与建链后来源笔记落盘一致性；补齐 103 项前端 + 5 项 Rust 单测与 Tauri 真机验证。</li>
+              </ul>
+            </details>
+
+            <details class="changelog-item">
+              <summary>
+                <span class="ver-badge">v0.4.2</span>
+                <strong>审计 P1 修复与关窗草稿保护</strong>
+                <span class="ver-meta">稳定性加固</span>
+              </summary>
+              <ul>
+                <li>保存失败后不再在重新扫描时清空草稿，按失败笔记集合逐篇重试；关窗确认改为应用内对话框。</li>
+                <li>修复隐藏链接 URL 干扰阅读态选词序号的问题，拒绝在代码块内建链。</li>
+              </ul>
+            </details>
+
+            <details class="changelog-item">
+              <summary>
+                <span class="ver-badge">v0.4.1</span>
+                <strong>链接悬停预览卡片与断链补建</strong>
+                <span class="ver-meta">D02 收敛</span>
+              </summary>
+              <ul>
+                <li>阅读态与反链列表悬停 350ms 浮现 200 字摘要卡片，点击仍直接跳转。</li>
+                <li>断链卡片支持「创建空白笔记」，检测到本地 AI 可用时并列提供「用 AI 生成」。</li>
+              </ul>
+            </details>
+
+            <details class="changelog-item">
+              <summary>
+                <span class="ver-badge">v0.4.0</span>
+                <strong>M3.5 选词建链 + M4 应用内网页剪藏</strong>
+                <span class="ver-meta">核心闭环</span>
+              </summary>
+              <ul>
+                <li>实现选词 → 选模式 → 预览 → 落盘 → 原位 <code>[[双链]]</code> 与反链，支持同名复用与 <code>Ctrl+Z</code> 撤销。</li>
+                <li>实现 Rust 侧网页抓取（防 SSRF / 内网拦截 / GBK 自动解码）+ Defuddle 正文抽取与图片绝对链接还原。</li>
+              </ul>
+            </details>
+
+            <details class="changelog-item">
+              <summary>
+                <span class="ver-badge">v0.3.0 / v0.2.0</span>
+                <strong>M3 AI 生成内核 & M2 真实文件系统</strong>
+                <span class="ver-meta">地基里程碑</span>
+              </summary>
+              <ul>
+                <li>接入 Claude Code / Codex / Gemini / Ollama / 自定义 CLI、24 套内置学习模式、9 个内联动作与自定义模式。</li>
+                <li>接入 Tauri 2 真实文件系统：目录授权、frontmatter 身份自动补齐、临时文件 + rename 原子写与路径越界守卫。</li>
+              </ul>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 07 FAQ ==================== -->
+      <section class="section" id="faq" data-section="faq">
+        <div class="container container-narrow">
+          <div class="section-head section-head-center reveal">
+            <span class="section-num">07 / 问答</span>
+            <h2>你可能想问的几件事</h2>
+            <p class="section-sub">实话实说，帮你判断 Wikloom 是否适合你的写作与学习方式。</p>
+          </div>
+
+          <div class="faq-list reveal">
+            <details class="faq-item" open>
+              <summary>我的笔记存在哪里？以后换别的软件还能打开吗？</summary>
+              <p>
+                存在你自己选定的本地文件夹里，每篇笔记就是一个标准 <code>.md</code> 文件，头部是可读的 YAML frontmatter（<code>id</code>、<code>title</code>、<code>created</code>、<code>updated</code>、<code>tags</code>），双链采用通用的 <code>[[标题]]</code> 语法。哪怕随时换用 Obsidian、VS Code 或任意文本编辑器，文件原样可用，零迁移成本。
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>我不配置 AI，或者彻底断网，还能正常使用吗？</summary>
+              <p>
+                完全可以。Wikloom 的全部基础能力——本地文件夹读写、阅读/编辑双态、表格与数学公式、全文搜索、手写 <code>[[双链]]</code>、反链与提及、断链创建空白笔记、全库关系图——都不依赖 AI 也不需要联网。AI 仅作为显式可选的增强能力，在你想选词生成或内联改写时才启动。
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>AI 功能需要单独付订阅费吗？支持哪些模型？</summary>
+              <p>
+                Wikloom 本身免费且不抽成。你可以直接接入自己已有的本地命令行工具（Claude Code、Codex、Gemini CLI、任意自定义 CLI）或本地免费运行的 Ollama 模型，在设置页里可一键检测路径、测试连通性并随时取消生成任务。
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>网页剪藏和浏览器插件有什么不同？安全吗？</summary>
+              <p>
+                Wikloom 不需要安装浏览器扩展，只需把文章链接粘贴到应用内即可抓取正文并预览。请求完全在 Rust 后端执行：仅允许 <code>http://</code> 与 <code>https://</code>，每次重定向都重新校验 DNS 与目标地址，拦截 <code>localhost</code>、内网 IP 与 <code>file://</code>，总超时 20 秒、体积上限 5MB；需要登录态或纯前端 SPA 渲染的页面暂不支持。
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>和 Obsidian、Notion 相比，Wikloom 的定位是什么？</summary>
+              <p>
+                Notion 偏云端协作与数据库，Obsidian 偏极客生态与插件组装；Wikloom 专注把「本地纯 Markdown + 阅读选词织网 + 开箱即用的极简暖纸体验」做成一体化桌面小工具。没有几百个配置项，打开就能专注读、写、连。
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>目前有哪些暂未实现的能力？</summary>
+              <p>
+                我们把已知边界透明写在文档里：外部编辑器实时文件监听、重命名自动改写全库双链、多轮 AI 对话、云端同步、浏览器剪藏插件目前暂不做；所有需求与交付状态都可以在仓库的 <code>docs/PRD-STATUS.md</code> 中直接核对。
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FINALE ==================== -->
+      <section class="finale">
+        <div class="container finale-inner reveal">
+          <p class="finale-eyebrow">LOCAL KNOWLEDGE · WOVEN BY HAND</p>
+          <h2>文字留在本地，<br />思考织成脉络。</h2>
+          <p class="finale-sub">挑一个文件夹，写下第一篇笔记，把每一次好奇变成可复用的长期资产。</p>
+          <div class="finale-actions">
+            <a href="#download" class="btn btn-primary btn-lg">
+              开始使用 Wikloom
+              <span aria-hidden="true">→</span>
+            </a>
+            <a
+              href="https://github.com/gjj-star/Wikloom"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary btn-lg"
+            >
+              在 GitHub 点一颗 Star
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a href="#top" class="brand">
+            <img src="./assets/icon-app.png" alt="" width="28" height="28" class="brand-icon" />
+            <span class="brand-text">
+              <strong class="brand-name">Wikloom</strong>
+              <span class="brand-sub">LOCAL KNOWLEDGE</span>
+            </span>
+          </a>
+          <p>本地优先的个人知识库桌面应用。暖纸排版、选词建链、网页剪藏与全库关系图。</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>产品</h4>
+          <ul>
+            <li><a href="#why">设计理念</a></li>
+            <li><a href="#workflow">选词建链体验</a></li>
+            <li><a href="#features">核心能力</a></li>
+            <li><a href="#graph">全库关系图</a></li>
+            <li><a href="#local-first">本地与安全</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>资源与开源</h4>
+          <ul>
+            <li><a href="#download">获取桌面版</a></li>
+            <li><a href="#faq">常见问题</a></li>
+            <li><a href="https://github.com/gjj-star/Wikloom" target="_blank" rel="noopener noreferrer">GitHub 仓库</a></li>
+            <li><a href="https://github.com/gjj-star/Wikloom/releases" target="_blank" rel="noopener noreferrer">历史发布版本</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <span>© 2026 Wikloom · 本地优先，文件永远属于你</span>
+        <span>Tauri 2 · React 19 · CodeMirror 6 · Cytoscape</span>
+      </div>
+
+      <div class="footer-watermark" aria-hidden="true">WIKLOOM</div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button type="button" class="back-to-top" id="backToTop" aria-label="回到顶部" title="回到顶部" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5M5 12l7-7 7 7"></path>
+      </svg>
+    </button>
+
+    <!-- 截图灯箱 -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="界面高清预览" hidden>
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="关闭大图预览">✕</button>
+      <figure class="lightbox-figure">
+        <img id="lightboxImg" alt="" />
+        <figcaption id="lightboxCaption"></figcaption>
+      </figure>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
