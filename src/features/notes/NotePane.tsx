@@ -23,6 +23,7 @@ import { getBacklinks } from "../../core/links/backlinks";
 import { writeClipboardText } from "../../core/clipboard";
 import type { EditorMode } from "../../app/uiStore";
 import { useUiStore } from "../../app/uiStore";
+import { useNotesLayout } from "../../app/useLayout";
 import { modKey } from "../../core/platform";
 import { countCharacters } from "../../core/text/plainText";
 import { formatClock, formatDateTime } from "../../core/time/relativeTime";
@@ -43,28 +44,16 @@ import { CodeEditor } from "../editor/CodeEditor";
 import {
   getEditorSelection,
   locateTextInActiveEditor,
+  stripLeadingTitleWithOffset,
 } from "../editor/editorBridge";
 import { MarkdownView } from "../editor/MarkdownView";
 import { LinkPreviewProvider } from "../links/LinkPreview";
 import { TagProperties } from "./TagProperties";
 import { useNotesStore } from "./store";
 
-function stripLeadingTitle(content: string, title: string): string {
-  const lines = content.split("\n");
-  let index = 0;
-  while (index < lines.length && lines[index].trim() === "") index += 1;
-  if (index < lines.length && lines[index].trim() === `# ${title}`) {
-    lines.splice(index, 1);
-    if (lines[index] !== undefined && lines[index].trim() === "") {
-      lines.splice(index, 1);
-    }
-  }
-  return lines.join("\n");
-}
-
 function ArticleSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-[780px] px-10 pb-24 pt-11">
+    <div className="mx-auto w-full max-w-[780px] px-5 @[520px]:px-10 pb-24 pt-11">
       <Skeleton className="h-4 w-24" />
       <Skeleton className="mt-6 h-8 w-3/5" />
       <Skeleton className="mt-4 h-3 w-56" />
@@ -106,6 +95,7 @@ export function NotePane() {
   const proseSize = useUiStore((state) => state.proseSize);
   const backlinksOpen = useUiStore((state) => state.backlinksOpen);
   const toggleBacklinks = useUiStore((state) => state.toggleBacklinks);
+  const { drawerTemporarilyCollapsed } = useNotesLayout();
 
   const note = notes.find((item) => item.id === selectedId);
   const groups = useMemo(
@@ -126,10 +116,19 @@ export function NotePane() {
   const loading = status === "loading" || status === "idle";
   const proseStyle = { "--prose-size": `${proseSize}px` } as CSSProperties;
   const articleRef = useRef<HTMLElement>(null);
+  const markdownRef = useRef<HTMLDivElement>(null);
   const pendingReadingLinkRef = useRef<{
     text: string;
     occurrence: number;
+    startOffset: number;
   } | null>(null);
+  const renderedBody = useMemo(
+    () =>
+      note
+        ? stripLeadingTitleWithOffset(note.content, note.title)
+        : { content: "", offset: 0 },
+    [note],
+  );
 
   useEffect(() => {
     pendingReadingLinkRef.current = null;
@@ -145,6 +144,7 @@ export function NotePane() {
       const located = locateTextInActiveEditor(
         pending.text,
         pending.occurrence,
+        pending.startOffset,
       );
       if (located.ok) {
         useUiStore.getState().openLinkNote();
@@ -249,28 +249,45 @@ export function NotePane() {
       return;
     }
 
+    // 只统计渲染正文（markdownRef）内的可见出现，排除 H1 标题、更新时间和底部反链行，
+    // 防止这些 UI 文本把正文里的同名词序号顶偏。
     let occurrence = 0;
+    let insideBody = false;
     if (
       domSelection &&
       domSelection.rangeCount > 0 &&
-      articleRef.current
+      markdownRef.current
     ) {
       const range = domSelection.getRangeAt(0);
-      const prefix = document.createRange();
-      prefix.selectNodeContents(articleRef.current);
-      prefix.setEnd(range.startContainer, range.startOffset);
-      occurrence = prefix.toString().split(selected).length - 1;
+      if (
+        markdownRef.current.contains(range.startContainer) &&
+        markdownRef.current.contains(range.endContainer)
+      ) {
+        insideBody = true;
+        const prefix = document.createRange();
+        prefix.selectNodeContents(markdownRef.current);
+        prefix.setEnd(range.startContainer, range.startOffset);
+        occurrence = prefix.toString().split(selected).length - 1;
+      }
     }
 
-    openContextMenu(event, [
-      {
-        label: "创建双链笔记…",
-        icon: <Link2 size={13} />,
-        onSelect: () => {
-          pendingReadingLinkRef.current = { text: selected, occurrence };
-          setMode("edit");
-        },
-      },
+    const items = [
+      ...(insideBody
+        ? [
+            {
+              label: "创建双链笔记…",
+              icon: <Link2 size={13} />,
+              onSelect: () => {
+                pendingReadingLinkRef.current = {
+                  text: selected,
+                  occurrence,
+                  startOffset: renderedBody.offset,
+                };
+                setMode("edit");
+              },
+            },
+          ]
+        : []),
       {
         label: "复制",
         icon: <Copy size={13} />,
@@ -281,26 +298,40 @@ export function NotePane() {
         icon: <Maximize2 size={13} />,
         onSelect: selectReadingAll,
       },
-    ]);
+    ];
+    openContextMenu(event, items);
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col bg-canvas">
-      <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line px-4">
-        <nav className="flex min-w-0 items-center gap-1 text-[11.5px] text-muted">
-          <span className="max-w-[140px] shrink-0 truncate">{vaultName}</span>
-          <ChevronRight size={12} className="shrink-0 text-faint" />
+    <div className="@container flex min-w-0 flex-1 flex-col bg-canvas">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3 @[520px]:gap-3 @[520px]:px-4">
+        <nav
+          className={cn(
+            "min-w-0 flex-1 items-center gap-1 overflow-hidden text-[11.5px] text-muted",
+            mode === "edit" ? "hidden @[640px]:flex" : "flex",
+          )}
+        >
+          <span className="hidden max-w-[140px] shrink-0 truncate @[460px]:inline">
+            {vaultName}
+          </span>
+          <ChevronRight
+            size={12}
+            className="hidden shrink-0 text-faint @[460px]:block"
+          />
           <button
             type="button"
             onClick={openAllNotes}
-            className="shrink-0 rounded px-0.5 transition-colors hover:text-ink"
+            className="hidden shrink-0 rounded px-0.5 transition-colors hover:text-ink @[460px]:inline"
           >
             全部笔记
           </button>
           {note ? (
             <>
-              <ChevronRight size={12} className="shrink-0 text-faint" />
-              <span className="truncate text-ink">{note.title}</span>
+              <ChevronRight
+                size={12}
+                className="hidden shrink-0 text-faint @[460px]:block"
+              />
+              <span className="min-w-0 truncate text-ink">{note.title}</span>
             </>
           ) : null}
         </nav>
@@ -309,7 +340,11 @@ export function NotePane() {
           <button
             type="button"
             onClick={toggleBacklinks}
-            title="反向链接"
+            title={
+              backlinksOpen && drawerTemporarilyCollapsed
+                ? "反向链接（窗口较窄已临时收起，拉宽后自动恢复）"
+                : "反向链接"
+            }
             aria-label="反向链接"
             aria-pressed={backlinksOpen}
             className={cn(
@@ -343,26 +378,29 @@ export function NotePane() {
               <Button
                 size="sm"
                 variant="ghost"
-                className="border border-line"
+                className="border border-line px-2 @[480px]:px-2.5"
                 icon={<Link2 size={12} />}
+                aria-label="建链笔记"
                 title="选中文字，生成一篇双链笔记"
                 onClick={openLinkNoteFromSelection}
               >
-                建链笔记
+                <span className="hidden @[480px]:inline">建链笔记</span>
               </Button>
               <Button
                 size="sm"
                 variant="ghost"
-                className="border border-line"
+                className="border border-line px-2 @[480px]:px-2.5"
                 icon={<Sparkles size={12} />}
+                aria-label="AI 动作"
                 title="内联 AI 动作（先选中文字）"
                 onClick={openInlineActions}
               >
-                AI 动作
+                <span className="hidden @[480px]:inline">AI 动作</span>
               </Button>
               <Button
                 size="sm"
                 variant="primary"
+                className="whitespace-nowrap"
                 icon={<Check size={12} />}
                 onClick={() => void saveActiveNote()}
               >
@@ -405,15 +443,15 @@ export function NotePane() {
         </div>
       ) : mode === "edit" ? (
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-6 text-[11px] text-muted">
-            <span className="inline-flex items-center gap-1.5 font-medium text-accent">
+          <div className="flex h-9 shrink-0 items-center gap-2 border-b border-line px-4 text-[11px] text-muted @[520px]:px-6">
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-medium text-accent">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               <Pencil size={11} />
               编辑中
             </span>
-            <span className="text-faint">·</span>
-            <span className="truncate">{note.title}</span>
-            <span className="ml-auto inline-flex items-center gap-1.5 text-[10.5px]">
+            <span className="shrink-0 text-faint">·</span>
+            <span className="min-w-0 truncate">{note.title}</span>
+            <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[10.5px]">
               {saveState === "saving" ? (
                 <span className="inline-flex items-center gap-1 text-muted">
                   <Loader2 size={11} className="animate-spin" />
@@ -433,10 +471,10 @@ export function NotePane() {
                   {lastSavedAt ? ` ${formatClock(lastSavedAt)}` : ""}
                 </span>
               ) : (
-                <span className="text-faint">编辑中 · 自动保存</span>
+                <span className="text-faint">自动保存</span>
               )}
-              <span className="text-faint">·</span>
-              <span className="inline-flex items-center gap-1 text-faint">
+              <span className="hidden text-faint @[480px]:inline">·</span>
+              <span className="hidden items-center gap-1 text-faint @[480px]:inline-flex">
                 <Kbd>{modKey}</Kbd>
                 <Kbd>S</Kbd>
                 保存
@@ -444,7 +482,7 @@ export function NotePane() {
             </span>
           </div>
           <div
-            className="mx-auto flex min-h-0 w-full max-w-[860px] flex-1 flex-col px-10 pt-7"
+            className="mx-auto flex min-h-0 w-full max-w-[860px] flex-1 flex-col px-5 pt-7 @[520px]:px-10"
             style={proseStyle}
           >
             <div className="min-h-0 flex-1">
@@ -469,7 +507,7 @@ export function NotePane() {
             <article
               ref={articleRef}
               onContextMenu={handleReadingContextMenu}
-              className="mx-auto w-full max-w-[780px] px-10 pb-32 pt-11"
+              className="mx-auto w-full max-w-[780px] px-5 pb-32 pt-11 @[520px]:px-10"
               style={proseStyle}
             >
             <h1 className="text-[30px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
@@ -495,9 +533,9 @@ export function NotePane() {
 
             <hr className="my-6 border-line" />
 
-            <MarkdownView
-              content={stripLeadingTitle(note.content, note.title)}
-            />
+            <div ref={markdownRef}>
+              <MarkdownView content={renderedBody.content} />
+            </div>
 
             <div className="mt-14 flex items-center gap-2 border-t border-line pt-5 text-[12px] text-muted">
               <Link2 size={14} className="shrink-0 text-faint" />

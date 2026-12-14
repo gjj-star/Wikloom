@@ -145,9 +145,13 @@ export function limitDragWidth(
   widths: LayoutWidths,
   viewportWidth: number,
   drawerOpen: boolean,
+  /** 全宽页（图谱/标签/剪藏/设置）不挂笔记列表，侧栏上限不该被列表宽度卡住。 */
+  hasNoteList = true,
 ): number {
   const requested = clampPaneWidth(pane, next);
-  const effective = computeEffectiveWidths(widths, viewportWidth, drawerOpen);
+  const effective: LayoutWidths = hasNoteList
+    ? computeEffectiveWidths(widths, viewportWidth, drawerOpen)
+    : { sidebar: clampPaneWidth("sidebar", widths.sidebar), noteList: 0, backlinks: 0 };
   const others =
     effective.sidebar +
     effective.noteList +
@@ -158,7 +162,110 @@ export function limitDragWidth(
   return Math.min(requested, Math.max(min, maxByViewport));
 }
 
+/** 分隔条是 6px 的 flex 项，占布局宽度，算主内容时必须扣掉。 */
+export const SPLITTER_WIDTH = 6;
+
+/**
+ * 各栏可分到的总宽度：视口减去当前会渲染的分隔条。
+ * 笔记页有 S1、S2，抽屉真正显示时再加 S3；全宽页只有 S1。
+ */
+export function layoutViewport(
+  viewportWidth: number,
+  notesRoute: boolean,
+  drawerVisible: boolean,
+): number {
+  const splitters = notesRoute ? (drawerVisible ? 3 : 2) : 1;
+  return Math.max(0, viewportWidth - splitters * SPLITTER_WIDTH);
+}
+
+/**
+ * 笔记页的实际布局（L3）：在 computeEffectiveWidths 的让位顺序上再把分隔条算进去。
+ * 抽屉被临时收起时 S3 不渲染，所以收起后按两条分隔条重新计算。
+ */
+export function computeNotesLayout(
+  widths: LayoutWidths,
+  viewportWidth: number,
+  drawerOpen: boolean,
+): EffectiveWidths {
+  if (drawerOpen) {
+    const withDrawer = computeEffectiveWidths(
+      widths,
+      layoutViewport(viewportWidth, true, true),
+      true,
+    );
+    if (!withDrawer.drawerTemporarilyCollapsed) return withDrawer;
+  }
+  const withoutDrawer = computeEffectiveWidths(
+    widths,
+    layoutViewport(viewportWidth, true, false),
+    false,
+  );
+  return { ...withoutDrawer, drawerTemporarilyCollapsed: drawerOpen };
+}
+
+/**
+ * 分隔条拖动/键盘调整的最终目标宽度（L3）：
+ * - 全宽页与笔记页统一扣掉当前实际渲染的分隔条宽度；
+ * - 窄窗把某栏压在视口上限以下时，往宽处拖不动不能反向把保存值改小；
+ * - noteList 已被压到 240 以下（如 820 宽）时，任何合法保存值渲染效果都一样，直接不动保存值。
+ * 返回 null 表示本次操作不应改写保存值。
+ */
+export function resolveDragWidth(
+  pane: PaneKey,
+  requested: number,
+  widths: LayoutWidths,
+  viewportWidth: number,
+  drawerOpen: boolean,
+  notesRoute = true,
+): number | null {
+  const { min } = LAYOUT_RANGES[pane];
+  const available = layoutViewport(viewportWidth, notesRoute, drawerOpen);
+
+  if (notesRoute && pane === "noteList") {
+    const effective = computeNotesLayout(widths, viewportWidth, drawerOpen);
+    const maxByViewport =
+      available - MAIN_MIN_WIDTH - effective.sidebar - effective.backlinks;
+    if (effective.noteListCompressed) {
+      if (maxByViewport < min) return null;
+      if (requested >= effective.noteList) return null;
+      return clampPaneWidth("noteList", requested);
+    }
+  }
+
+  const effective: LayoutWidths = notesRoute
+    ? computeNotesLayout(widths, viewportWidth, drawerOpen)
+    : {
+        sidebar: clampPaneWidth("sidebar", widths.sidebar),
+        noteList: 0,
+        backlinks: 0,
+      };
+  const current = effective[pane];
+  const others =
+    effective.sidebar + effective.noteList + effective.backlinks - current;
+  const maxByViewport = available - MAIN_MIN_WIDTH - others;
+  if (maxByViewport < current) {
+    if (requested >= current) return null;
+    return clampPaneWidth(pane, requested);
+  }
+
+  return limitDragWidth(
+    pane,
+    requested,
+    widths,
+    available,
+    drawerOpen,
+    notesRoute,
+  );
+}
+
+function currentViewport(): number {
+  return typeof window === "undefined" ? 1280 : window.innerWidth;
+}
+
 interface LayoutState extends LayoutWidths {
+  /** 当前窗口宽度；只在内存里，不写 localStorage。 */
+  viewport: number;
+  setViewport: (width: number) => void;
   setWidth: (pane: PaneKey, value: number) => void;
   resetWidth: (pane: PaneKey) => void;
   hydrate: () => void;
@@ -184,6 +291,10 @@ function writeStorage(widths: LayoutWidths): void {
 // 初始值直接读盘：避免首帧先按默认宽度画一遍、hydrate 后再跳一下。
 export const useLayoutStore = create<LayoutState>((set, get) => ({
   ...readStorage(),
+  viewport: currentViewport(),
+  setViewport(width) {
+    if (get().viewport !== width) set({ viewport: width });
+  },
   setWidth(pane, value) {
     set({ [pane]: clampPaneWidth(pane, value) } as Partial<LayoutWidths>);
   },

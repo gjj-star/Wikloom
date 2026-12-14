@@ -11,11 +11,13 @@ import { cn } from "./cn";
 import {
   LAYOUT_RANGES,
   clampPaneWidth,
-  limitDragWidth,
+  computeNotesLayout,
+  resolveDragWidth,
   useLayoutStore,
   type LayoutWidths,
   type PaneKey,
 } from "../app/layoutStore";
+import { useNotesLayout } from "../app/useLayout";
 
 /** 键盘 ←/→ 每次调整的宽度。 */
 const KEYBOARD_STEP = 16;
@@ -31,6 +33,8 @@ interface SplitterProps {
    * 反链抽屉的分隔条在左缘（向左拖变宽）。
    */
   growDirection?: "right" | "left";
+  /** 是否在笔记页；全宽页只有侧栏分隔条，上限不计笔记列表。 */
+  notesRoute?: boolean;
 }
 
 interface DragState {
@@ -40,11 +44,41 @@ interface DragState {
   latestX: number;
   frame: number | null;
   drawerOpen: boolean;
+  moved: boolean;
 }
 
 function readWidths(): LayoutWidths {
   const { sidebar, noteList, backlinks } = useLayoutStore.getState();
   return { sidebar, noteList, backlinks };
+}
+
+/** 当前在屏幕上实际渲染出来的宽度：窄窗压缩 noteList 时拖动与 ARIA 都按它算。 */
+function currentRenderedWidth(
+  pane: PaneKey,
+  drawerOpen: boolean,
+  notesRoute: boolean,
+): number {
+  const widths = readWidths();
+  if (notesRoute && pane === "noteList") {
+    return computeNotesLayout(widths, window.innerWidth, drawerOpen).noteList;
+  }
+  return clampPaneWidth(pane, widths[pane]);
+}
+
+function limitFor(
+  pane: PaneKey,
+  requested: number,
+  drawerOpen: boolean,
+  notesRoute: boolean,
+): number | null {
+  return resolveDragWidth(
+    pane,
+    requested,
+    readWidths(),
+    window.innerWidth,
+    drawerOpen,
+    notesRoute,
+  );
 }
 
 /**
@@ -57,8 +91,14 @@ export function Splitter({
   label,
   drawerOpen = false,
   growDirection = "right",
+  notesRoute = true,
 }: SplitterProps) {
   const width = useLayoutStore((state) => state[pane]);
+  const notesLayout = useNotesLayout();
+  const displayWidth =
+    notesRoute && pane === "noteList"
+      ? notesLayout.noteList
+      : clampPaneWidth(pane, width);
   const setWidth = useLayoutStore((state) => state.setWidth);
   const resetWidth = useLayoutStore((state) => state.resetWidth);
   const persist = useLayoutStore((state) => state.persist);
@@ -77,16 +117,15 @@ export function Splitter({
     (clientX: number) => {
       const drag = dragRef.current;
       if (!drag) return;
-      const next = limitDragWidth(
+      const next = limitFor(
         pane,
         drag.startWidth + (clientX - drag.startX) * growSign,
-        readWidths(),
-        window.innerWidth,
         drag.drawerOpen,
+        notesRoute,
       );
-      setWidth(pane, next);
+      if (next !== null) setWidth(pane, next);
     },
-    [pane, setWidth, growSign],
+    [pane, setWidth, growSign, notesRoute],
   );
 
   const clearBodyStyles = useCallback(() => {
@@ -121,10 +160,11 @@ export function Splitter({
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
-      startWidth: clampPaneWidth(pane, useLayoutStore.getState()[pane]),
+      startWidth: currentRenderedWidth(pane, drawerOpenRef.current, notesRoute),
       latestX: event.clientX,
       frame: null,
       drawerOpen: drawerOpenRef.current,
+      moved: false,
     };
     setDragging(true);
     document.body.style.cursor = "col-resize";
@@ -135,6 +175,7 @@ export function Splitter({
   function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    if (event.clientX !== drag.startX) drag.moved = true;
     drag.latestX = event.clientX;
     if (drag.frame !== null) return;
     drag.frame = requestAnimationFrame(() => {
@@ -155,12 +196,13 @@ export function Splitter({
       cancelAnimationFrame(drag.frame);
       drag.frame = null;
     }
-    if (applyFinal) applyWidth(event.clientX);
+    if (applyFinal && drag.moved) applyWidth(event.clientX);
+    const shouldPersist = drag.moved;
     dragRef.current = null;
     setDragging(false);
     clearBodyStyles();
     releasePointer(event);
-    persist();
+    if (shouldPersist) persist();
   }
 
   function handleDoubleClick(event: ReactMouseEvent<HTMLDivElement>) {
@@ -176,10 +218,10 @@ export function Splitter({
     let requested: number;
     switch (event.key) {
       case "ArrowLeft":
-        requested = width - step;
+        requested = displayWidth - step;
         break;
       case "ArrowRight":
-        requested = width + step;
+        requested = displayWidth + step;
         break;
       case "Home":
         requested = min;
@@ -191,16 +233,9 @@ export function Splitter({
         return;
     }
     event.preventDefault();
-    setWidth(
-      pane,
-      limitDragWidth(
-        pane,
-        requested,
-        readWidths(),
-        window.innerWidth,
-        drawerOpenRef.current,
-      ),
-    );
+    const next = limitFor(pane, requested, drawerOpenRef.current, notesRoute);
+    if (next === null) return;
+    setWidth(pane, next);
     persist();
   }
 
@@ -211,8 +246,8 @@ export function Splitter({
       role="separator"
       aria-orientation="vertical"
       aria-label={label}
-      aria-valuenow={Math.round(clampPaneWidth(pane, width))}
-      aria-valuemin={min}
+      aria-valuenow={Math.round(displayWidth)}
+      aria-valuemin={Math.min(min, Math.round(displayWidth))}
       aria-valuemax={max}
       tabIndex={0}
       data-splitter={pane}

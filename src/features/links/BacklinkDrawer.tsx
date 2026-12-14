@@ -11,6 +11,7 @@ import { getBacklinks } from "../../core/links/backlinks";
 import { relativeTime } from "../../core/time/relativeTime";
 import { copyText, openNote } from "../../app/actions";
 import { clampPaneWidth, useLayoutStore } from "../../app/layoutStore";
+import { useNotesLayout } from "../../app/useLayout";
 import { useUiStore } from "../../app/uiStore";
 import { cn } from "../../ui/cn";
 import { openContextMenu } from "../../ui/ContextMenu";
@@ -93,6 +94,9 @@ export function BacklinkDrawer() {
   const drawerWidth = useLayoutStore((state) =>
     clampPaneWidth("backlinks", state.backlinks),
   );
+  // 窗口放不下时临时收起：外层宽度归零、不可交互，内层保持保存宽度，拉宽窗口即原样回来（L3）。
+  const collapsed = useNotesLayout().drawerTemporarilyCollapsed;
+  const visible = open && !collapsed;
   const [tab, setTab] = useState<BacklinkTab>("references");
 
   const note = notes.find((item) => item.id === selectedId);
@@ -112,13 +116,14 @@ export function BacklinkDrawer() {
   ];
 
   return (
-    <LinkPreviewProvider key={`${note?.id ?? ""}:${open ? "open" : "closed"}`}>
+    <LinkPreviewProvider key={`${note?.id ?? ""}:${visible ? "open" : "closed"}`}>
       <aside
         aria-label="反向链接"
-        inert={!open}
+        inert={!visible}
         data-resizable-drawer
+        data-temporarily-collapsed={open && collapsed ? "true" : undefined}
         className="shrink-0 overflow-hidden bg-surface transition-[width] duration-200 ease-out"
-        style={{ width: open ? drawerWidth : 0 }}
+        style={{ width: visible ? drawerWidth : 0 }}
       >
       <div className="flex h-full flex-col" style={{ width: drawerWidth }}>
         <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4">

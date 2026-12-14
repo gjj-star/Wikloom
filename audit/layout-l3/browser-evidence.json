@@ -1,0 +1,242 @@
+{
+  "ok": true,
+  "failure": null,
+  "generatedAt": "2026-12-14T09:34:48.238Z",
+  "base": "http://127.0.0.1:4173",
+  "storageKey": "wikloom:layout.v1",
+  "checks": [
+    {
+      "name": "1440 抽屉打开宽 340",
+      "ok": true,
+      "detail": "340"
+    },
+    {
+      "name": "1440 S3 出现",
+      "ok": true
+    },
+    {
+      "name": "1100 抽屉临时收起为 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "1100 S3 不渲染",
+      "ok": true
+    },
+    {
+      "name": "1100 抽屉标记 data-temporarily-collapsed",
+      "ok": true
+    },
+    {
+      "name": "1100 列表仍是 320",
+      "ok": true,
+      "detail": "320"
+    },
+    {
+      "name": "1100 正文 ≥360",
+      "ok": true,
+      "detail": "548"
+    },
+    {
+      "name": "1100 出现临时收起提示",
+      "ok": true
+    },
+    {
+      "name": "1100 保存值未被窄窗改写",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "960 正文 ≥360（复测时只有 62px）",
+      "ok": true,
+      "detail": "408"
+    },
+    {
+      "name": "960 列表仍是 320",
+      "ok": true,
+      "detail": "320"
+    },
+    {
+      "name": "960 无横向滚动",
+      "ok": true
+    },
+    {
+      "name": "820 列表压到 820-12-220-360=228",
+      "ok": true,
+      "detail": "228"
+    },
+    {
+      "name": "820 正文保持 360",
+      "ok": true,
+      "detail": "360"
+    },
+    {
+      "name": "820 点击/右移 S2 后 localStorage 列表仍是 320（未被压成 240）",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "820 无横向滚动",
+      "ok": true
+    },
+    {
+      "name": "820 编辑态顶栏无溢出",
+      "ok": true,
+      "detail": "{\"sw\":360,\"cw\":360}"
+    },
+    {
+      "name": "820 编辑态保存按钮完整在视口内",
+      "ok": true,
+      "detail": "{\"x\":749,\"y\":9.5,\"width\":59,\"height\":28}"
+    },
+    {
+      "name": "960 编辑态顶栏无溢出",
+      "ok": true,
+      "detail": "{\"sw\":408,\"cw\":408}"
+    },
+    {
+      "name": "960 编辑态保存按钮完整在视口内",
+      "ok": true,
+      "detail": "{\"x\":889,\"y\":9.5,\"width\":59,\"height\":28}"
+    },
+    {
+      "name": "1440 抽屉回到 340",
+      "ok": true,
+      "detail": "340"
+    },
+    {
+      "name": "1440 列表回到 320",
+      "ok": true,
+      "detail": "320"
+    },
+    {
+      "name": "1440 S3 重新出现",
+      "ok": true
+    },
+    {
+      "name": "图谱页只有 S1",
+      "ok": true
+    },
+    {
+      "name": "900 宽图谱页侧栏 End 可到 320",
+      "ok": true,
+      "detail": "320"
+    },
+    {
+      "name": "双击侧栏回 220",
+      "ok": true,
+      "detail": "220"
+    },
+    {
+      "name": "回笔记页列表仍 320",
+      "ok": true,
+      "detail": "320"
+    },
+    {
+      "name": "回笔记页保存的列表/抽屉宽度不变",
+      "ok": true,
+      "detail": "{\"version\":1,\"sidebar\":220,\"noteList\":320,\"backlinks\":340}"
+    },
+    {
+      "name": "拖动中 body user-select 为 none",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "pointercancel 后 body 样式已清理",
+      "ok": true,
+      "detail": "{\"cursor\":\"\",\"userSelect\":\"\",\"dragging\":null}"
+    },
+    {
+      "name": "阅读态成功选中 recursion second 中的 recursion",
+      "ok": true,
+      "detail": "{\"x\":725.625,\"y\":360.9375}"
+    },
+    {
+      "name": "阅读态别名文档切编辑态精准定位到 recursion second",
+      "ok": true,
+      "detail": "{\"dialogVisible\":true,\"selectedLine\":\"recursion second\",\"domSel\":\"recursion\"}"
+    }
+  ],
+  "steps": [
+    {
+      "step": "01",
+      "name": "1440-drawer-open",
+      "file": "screenshots\\layout-l3\\01-1440-drawer-open.png",
+      "viewport": {
+        "width": 1440,
+        "height": 820
+      }
+    },
+    {
+      "step": "02",
+      "name": "1100-drawer-collapsed",
+      "file": "screenshots\\layout-l3\\02-1100-drawer-collapsed.png",
+      "viewport": {
+        "width": 1100,
+        "height": 820
+      }
+    },
+    {
+      "step": "03",
+      "name": "960-audit-case",
+      "file": "screenshots\\layout-l3\\03-960-audit-case.png",
+      "viewport": {
+        "width": 960,
+        "height": 820
+      }
+    },
+    {
+      "step": "04",
+      "name": "820-list-compressed",
+      "file": "screenshots\\layout-l3\\04-820-list-compressed.png",
+      "viewport": {
+        "width": 820,
+        "height": 820
+      }
+    },
+    {
+      "step": "04b",
+      "name": "820-edit-mode",
+      "file": "screenshots\\layout-l3\\04b-820-edit-mode.png",
+      "viewport": {
+        "width": 820,
+        "height": 820
+      }
+    },
+    {
+      "step": "05",
+      "name": "1440-restored",
+      "file": "screenshots\\layout-l3\\05-1440-restored.png",
+      "viewport": {
+        "width": 1440,
+        "height": 820
+      }
+    },
+    {
+      "step": "06",
+      "name": "graph-only-sidebar-splitter",
+      "file": "screenshots\\layout-l3\\06-graph-only-sidebar-splitter.png",
+      "viewport": {
+        "width": 900,
+        "height": 820
+      }
+    },
+    {
+      "step": "07",
+      "name": "final",
+      "file": "screenshots\\layout-l3\\07-final.png",
+      "viewport": {
+        "width": 1440,
+        "height": 820
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "finalStorage": {
+    "version": 1,
+    "sidebar": 220,
+    "noteList": 320,
+    "backlinks": 340
+  }
+}

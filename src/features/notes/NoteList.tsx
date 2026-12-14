@@ -14,7 +14,7 @@ import { searchNotes } from "../../core/search/searchNotes";
 import { excerpt } from "../../core/text/plainText";
 import { relativeTime } from "../../core/time/relativeTime";
 import { copyText, createNote, openNote } from "../../app/actions";
-import { clampPaneWidth, useLayoutStore } from "../../app/layoutStore";
+import { useNotesLayout } from "../../app/useLayout";
 import { useUiStore } from "../../app/uiStore";
 import { Button } from "../../ui/Button";
 import { cn } from "../../ui/cn";
@@ -122,10 +122,8 @@ export function NoteList() {
   const setQuery = useNotesStore((state) => state.setQuery);
   const setTagFilter = useNotesStore((state) => state.setTagFilter);
   const rescan = useNotesStore((state) => state.rescan);
-  // 列表宽度由分隔条写入 store；窄窗临时压缩留给 L3 的 resize 逻辑处理。
-  const noteListWidth = useLayoutStore((state) =>
-    clampPaneWidth("noteList", state.noteList),
-  );
+  // 列表宽度由分隔条写入 store；窗口不够时临时压到最窄 180，保存值不变（L3）。
+  const noteListWidth = useNotesLayout().noteList;
 
   const filtered = useMemo(() => {
     const result = searchNotes(notes, query);
