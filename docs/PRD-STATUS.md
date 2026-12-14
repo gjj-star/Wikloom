@@ -9,7 +9,7 @@
 | 审计快照 | commit `7339ee2`（v0.4.1 文档 HEAD）。2026-10-27 外部审计按 v1.1 验收原文复跑，重判 FR01/AC01/AC05/§7.1/FR12 五行，报告见 `audit/2026-10-27/PRD-AUDIT-2026-10-27.md`；2026-11-06 复测记录见 `audit/2026-11-06/RETEST.md` |
 | 生成日期 | 2026-10-20（v0.4.0 基线）；2026-10-26 按 v0.4.1 增量更新；2026-10-28 按外部审计修订；2026-12-14 同步 2026-11-06 复测修复与 L3 交付 |
 | 判定方法 | 「已实现」= 当前代码中存在可指认的实现路径（文件:行），且至少一条可执行或可查看的验证（vitest 用例 / `screenshots/` 截图 / 真机日志）；只有界面占位、只有数据结构、或依赖未实现前置的，一律不计为已实现。 |
-| 证据口径 | 路径相对仓库根；需求行按对应基线核对。当前已复跑 `pnpm test`（16 文件、103 项通过，含审计回归、Wiki 别名选区、图谱增量摆位、反链/搜索单测与三栏可调宽 L1–L3 用例）、`pnpm build`；Rust 侧 `cargo test clipper::tests`（5 通过）为 v0.4.2 本机记录（当前无 cargo 未重跑）。审计复现脚本保留在 `audit/2026-10-27/` 与 `audit/2026-11-06/`，不进入常规测试。浏览器冒烟与真机证据在 `screenshots/audit-2026-10-28/`、`audit/2026-10-28/`；图谱证据在 `screenshots/graph/`、`audit/graph-s7/`；三栏可调宽 L2/L3 证据在 `screenshots/layout-l2/`、`screenshots/layout-l3/`、`audit/layout-l2/`、`audit/layout-l3/`。 |
+| 证据口径 | 路径相对仓库根；需求行按对应基线核对。当前已复跑 `pnpm test`（16 文件、103 项通过，含审计回归、Wiki 别名选区、图谱增量摆位、反链/搜索单测与三栏可调宽 L1–L3 用例）、`pnpm build`、`cargo test --locked`（5 通过）、`pnpm tauri build --debug --no-bundle` 与 `pnpm tauri build --no-bundle`（release）。审计复现脚本保留在 `audit/2026-10-27/` 与 `audit/2026-11-06/`，不进入常规测试。浏览器冒烟与真机证据在 `screenshots/audit-2026-10-28/`、`audit/2026-10-28/`；图谱证据在 `screenshots/graph/`、`audit/graph-s7/`；三栏可调宽 L2/L3 浏览器与 Tauri WebView2 真机证据在 `screenshots/layout-l2/`、`screenshots/layout-l3/`、`audit/layout-l2/`、`audit/layout-l3/`。 |
 
 状态取值：`已实现` / `部分实现` / `未实现` / `已废止`（被 v0.4.0 方向取代）/ `未核`（证据不足，不猜）；决策项另用 `已收敛`（已由实现确定，不再待决）。
 
@@ -121,7 +121,7 @@ D02 是 PRD 第 11 章的待确认决策，不计入上方需求统计，落点�
 
 **证据薄弱 / 需复跑**
 
-1. 测试覆盖：核心层已补齐 `wikiLinks.test.ts`、`backlinks.test.ts`、`searchNotes.test.ts`，以及 Wiki 别名选区、图谱增量摆位与三栏窄窗保护用例；当前 `pnpm test` 16 文件、103 项全部通过，`pnpm build` 通过（`GraphPage` 已路由懒加载）。Rust 侧 `cargo test clipper::tests`（5 通过）为 v0.4.2 本机记录，当前环境无 cargo 未复跑；Markdown 渲染组件仍缺独立渲染级用例。
+1. 测试覆盖：核心层已补齐 `wikiLinks.test.ts`、`backlinks.test.ts`、`searchNotes.test.ts`，以及 Wiki 别名选区、图谱增量摆位与三栏窄窗保护用例；当前 `pnpm test` 16 文件、103 项全部通过，`pnpm build` 通过（`GraphPage` 已路由懒加载），`cargo test --locked`（5 项 `clipper::tests`）与 Tauri debug / release 构建均在本机实测通过；Markdown 渲染组件仍缺独立渲染级用例。
 2. FR01 的「路径不可写保留未保存内容」在 v0.4.2 前只有代码路径（`src/features/notes/store.ts`），审计在 `7339ee2` 复现了失败后 rescan 丢草稿；修复后由 `store.failedSave.test.ts` 用注入失败覆盖，但没有真实不可写目录的桌面实测。FR02 的表格/公式没有截图或用例，只能靠 `src/features/editor/MarkdownView.tsx:208-217` 推断。
 3. AC11 的「不执行脚本」来自未启用 rehype-raw 的代码事实，未做危险 HTML 实投；AC09 的外部修改冲突在 `README.md:87` 明确未做。
 

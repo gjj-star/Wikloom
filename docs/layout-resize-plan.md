@@ -1,6 +1,6 @@
 # 三栏可调宽：方案骨架（v2.0 新增需求）
 
-状态：L1–L3 已实现并完成浏览器验证（L4 浏览器证据已落档至 `audit/layout-l2/`、`audit/layout-l3/`、`screenshots/layout-l2/`、`screenshots/layout-l3/`；Tauri 真机因当前环境无 Cargo 待复核）。范围按 Chief 的 2026-10-30 口径：栏间加可拖动分隔条；宽度写 `localStorage`、下次打开保持；双击分隔条恢复默认；每栏有最小/最大宽度，拖不出屏幕。**不做**布局预设、不做动画。
+状态：L1–L4 已实现并完成浏览器与 Tauri WebView2 真机验证（证据已落档至 `audit/layout-l2/`、`audit/layout-l3/`、`screenshots/layout-l2/`、`screenshots/layout-l3/`）。范围按 Chief 的 2026-10-30 口径：栏间加可拖动分隔条；宽度写 `localStorage`、下次打开保持；双击分隔条恢复默认；每栏有最小/最大宽度，拖不出屏幕。**不做**布局预设、不做动画。
 
 ## 1. 现状
 
@@ -99,7 +99,7 @@
 | L1 | `layoutStore` + clamp 纯函数 + 有效宽度函数 + 单测：范围 clamp、脏数据两层兜底、窄窗三段顺序、最小主内容 360 | 已完成（单测通过） |
 | L2 | `Splitter` 组件（rAF、pointercancel）+ 三处接线 + 双击/键盘 | 已完成（`audit/layout-l2/` 12 步证据通过） |
 | L3 | resize 压缩、抽屉临时收起、全宽路由行为、窄窗编辑态顶栏适配与压缩态拖动保护 | 已完成（`audit/layout-l3/` 浏览器证据通过） |
-| L4 | 证据：拖动前后截图、刷新恢复、窄窗三段截图、pointercancel 后选中文本；Tauri 真机拖一次 | 浏览器证据已完成；Tauri 真机待有 Cargo 环境复核 |
+| L4 | 证据：拖动前后截图、刷新恢复、窄窗三段截图、pointercancel 后选中文本；Tauri 真机拖一次 | 已完成（浏览器与 Tauri WebView2 真机证据均通过：`audit/layout-l3/tauri-evidence.json`） |
 | L5 | Review | 待复审 |
 
 约 1.5–2 个工作日。

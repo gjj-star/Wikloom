@@ -1,0 +1,15 @@
+{
+  "runtime": "Tauri debug / WebView2",
+  "beforeW": 220,
+  "draggedW": 280,
+  "resetW": 220,
+  "drawerW": 0,
+  "storedAfterDrag": {
+    "version": 1,
+    "sidebar": 280,
+    "noteList": 320,
+    "backlinks": 340
+  },
+  "graphHeader": "图谱 2 篇笔记 · 2 条链接 悬浮看邻近笔记，点击打开",
+  "errors": []
+}
