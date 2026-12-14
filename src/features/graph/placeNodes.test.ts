@@ -85,6 +85,43 @@ describe("planNodePositions", () => {
     expect(distance).toBeLessThan(50);
   });
 
+  it("places a prepended new node next to an existing neighbor listed after it", () => {
+    // 回归（2026-11-06 复测 P2）：新建笔记前插在 nodes 首位，邻居排在后面，
+    // 但邻居坐标已冻结在 previous 里，新节点应贴着邻居而不是落到视口中心。
+    const positions = planNodePositions({
+      graph: graph(["new", "existing"], [["new", "existing"]]),
+      previous: new Map([["existing", { x: 1000, y: 1000 }]]),
+      center: { x: 0, y: 0 },
+    });
+
+    expect(positions.get("existing")).toEqual({ x: 1000, y: 1000 });
+    const point = positions.get("new")!;
+    const distance = Math.hypot(point.x - 1000, point.y - 1000);
+    expect(distance).toBeGreaterThan(20);
+    expect(distance).toBeLessThan(50);
+  });
+
+  it("deduplicates bidirectional edges when averaging neighbor positions", () => {
+    const positions = planNodePositions({
+      graph: graph(
+        ["new", "a", "b"],
+        [
+          ["new", "a"],
+          ["a", "new"],
+          ["new", "b"],
+        ],
+      ),
+      previous: new Map([
+        ["a", { x: 0, y: 0 }],
+        ["b", { x: 100, y: 0 }],
+      ]),
+      center,
+    });
+
+    // 若未去重会算成 (0 + 0 + 100) / 3 ≈ 33.3，去重后应落在中点 (50, 0)。
+    expect(positions.get("new")).toEqual({ x: 50, y: 0 });
+  });
+
   it("treats the centre as model coordinates, not pixels", () => {
     const modelCenter = { x: -300, y: 150 };
     const positions = planNodePositions({

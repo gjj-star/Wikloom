@@ -30,24 +30,28 @@ export function planNodePositions({
 }: PlanPositionsInput): Map<string, GraphPoint> {
   const positions = new Map<string, GraphPoint>();
 
-  const neighbors = new Map<string, string[]>();
+  // 第一趟先冻结所有仍在图中的已有节点：无论 nodes 排列先后（如新建笔记前插），
+  // 新节点都能看到全部已有邻居的真实坐标，也不会误读已从图中删除的旧节点。
+  for (const node of graph.nodes) {
+    const kept = previous.get(node.id);
+    if (kept) positions.set(node.id, { x: kept.x, y: kept.y });
+  }
+
+  // 邻居按 id 去重：双向链接（A→B 且 B→A）不能把同一个邻居在平均坐标里算两遍。
+  const neighbors = new Map<string, Set<string>>();
   for (const edge of graph.edges) {
-    if (!neighbors.has(edge.source)) neighbors.set(edge.source, []);
-    if (!neighbors.has(edge.target)) neighbors.set(edge.target, []);
-    neighbors.get(edge.source)!.push(edge.target);
-    neighbors.get(edge.target)!.push(edge.source);
+    if (!neighbors.has(edge.source)) neighbors.set(edge.source, new Set());
+    if (!neighbors.has(edge.target)) neighbors.set(edge.target, new Set());
+    neighbors.get(edge.source)!.add(edge.target);
+    neighbors.get(edge.target)!.add(edge.source);
   }
 
   let newIndex = 0;
 
   for (const node of graph.nodes) {
-    const kept = previous.get(node.id);
-    if (kept) {
-      positions.set(node.id, { x: kept.x, y: kept.y });
-      continue;
-    }
+    if (positions.has(node.id)) continue;
 
-    const placedNeighbors = (neighbors.get(node.id) ?? [])
+    const placedNeighbors = [...(neighbors.get(node.id) ?? [])]
       .map((id) => positions.get(id))
       .filter((point): point is GraphPoint => Boolean(point));
 
