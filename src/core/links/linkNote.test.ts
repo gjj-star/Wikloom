@@ -47,6 +47,21 @@ describe("linkNote", () => {
     expect(isInsideWikiLink(content, 0, 2)).toBe(false);
   });
 
+  it("treats alias text and partial link text as already linked", () => {
+    const aliased = "看 [[递归|自我调用]] 一节";
+    const alias = aliased.indexOf("自我调用");
+    expect(isInsideWikiLink(aliased, alias, alias + 4)).toBe(true);
+
+    const partial = "看 [[递归函数]] 一节";
+    const part = partial.indexOf("递归");
+    expect(isInsideWikiLink(partial, part, part + 2)).toBe(true);
+
+    // 链接外的同名文字不受影响。
+    const outside = "[[递归]] 和递归";
+    const plain = outside.lastIndexOf("递归");
+    expect(isInsideWikiLink(outside, plain, plain + 2)).toBe(false);
+  });
+
   it("finds an existing note case-insensitively", () => {
     const notes = [note({ title: "Recursion" })];
     expect(findNoteByTitle(notes, "recursion")?.title).toBe("Recursion");

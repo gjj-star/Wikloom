@@ -1,5 +1,6 @@
 import type { Note } from "../notes/types";
 import { VaultError } from "../vault/errors";
+import { extractWikiLinks } from "./wikiLinks";
 
 const WIKI_LINK_SELECTION = /^\[\[[^\]|\n]+?(?:\|[^\]\n]+)?\]\]$/;
 
@@ -8,15 +9,23 @@ export function isWikiLinkSelection(text: string): boolean {
   return WIKI_LINK_SELECTION.test(text.trim());
 }
 
-/** 选区只是链接文字、两侧的 [[ ]] 还在。 */
+/**
+ * 选区落在某个现成双链内部：链接文字、别名（[[目标|别名]] 的别名部分）
+ * 或其中一段。这些位置再包一层 [[ ]] 会写出嵌套的坏链接。
+ */
 export function isInsideWikiLink(
   content: string,
   from: number,
   to: number,
 ): boolean {
-  return (
+  if (
     content.slice(Math.max(0, from - 2), from) === "[[" &&
     content.slice(to, to + 2) === "]]"
+  ) {
+    return true;
+  }
+  return extractWikiLinks(content).some(
+    (link) => from >= link.start && to <= link.end,
   );
 }
 

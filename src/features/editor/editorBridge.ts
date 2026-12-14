@@ -141,13 +141,49 @@ export function selectAllInActiveEditor(): ApplyInlineResult {
 export type LocateResult = { ok: true } | { ok: false; reason: string };
 
 /**
+ * 阅读态顶部已经单独渲染了 H1 标题，如果正文开头重复写了 `# ${title}` 就剥掉，
+ * 同时返回正文在原文里的字符偏移，供阅读态选词回溯源码位置时对齐出现序号。
+ */
+export function stripLeadingTitleWithOffset(
+  content: string,
+  title: string,
+): { content: string; offset: number } {
+  let cursor = 0;
+  while (cursor < content.length) {
+    const nl = content.indexOf("\n", cursor);
+    const lineEnd = nl === -1 ? content.length : nl;
+    const line = content.slice(cursor, lineEnd);
+    if (line.trim() === "") {
+      if (nl === -1) return { content, offset: 0 };
+      cursor = nl + 1;
+      continue;
+    }
+    if (line.trim() === `# ${title}`) {
+      let nextStart = nl === -1 ? content.length : nl + 1;
+      if (nextStart < content.length) {
+        const nextNl = content.indexOf("\n", nextStart);
+        const nextLineEnd = nextNl === -1 ? content.length : nextNl;
+        if (content.slice(nextStart, nextLineEnd).trim() === "") {
+          nextStart = nextNl === -1 ? content.length : nextNl + 1;
+        }
+      }
+      return { content: content.slice(nextStart), offset: nextStart };
+    }
+    return { content, offset: 0 };
+  }
+  return { content, offset: 0 };
+}
+
+/**
  * 阅读态发起建链时，切到编辑态后按文本和出现序号找回选区。
  * 序号来自渲染后的正文，只数和渲染一致的「可见出现」；定位不可靠时返回原因，
  * 调用方必须提示用户回编辑态重选，不能猜着替换（v0.4.2）。
+ * startOffset 用于跳过阅读态已单独渲染并剥离的前导 `# 标题`。
  */
 export function locateTextInActiveEditor(
   text: string,
   occurrence = 0,
+  startOffset = 0,
 ): LocateResult {
   const view = activeView;
   if (!view || !view.dom.isConnected) {
@@ -162,7 +198,7 @@ export function locateTextInActiveEditor(
   }
 
   const doc = view.state.doc.toString();
-  const index = findVisibleOccurrence(doc, text, occurrence);
+  const index = findVisibleOccurrence(doc, text, occurrence, startOffset);
   if (index < 0) {
     return {
       ok: false,
@@ -267,6 +303,19 @@ function hiddenRanges(doc: string): Array<[number, number]> {
     if (end > open) raw.push([open, end]);
   }
 
+  // Wiki 链接：阅读态只显示别名（[[目标|别名]]）或目标本身（[[目标]]），
+  // 方括号与别名语法里的「目标|」都不可见，否则同名目标会把序号挤偏（2026-11-06 复测 P1）。
+  for (const match of doc.matchAll(/\[\[([^\]|\n]+?)(?:\|([^\]\n]+))?\]\]/g)) {
+    const from = match.index ?? 0;
+    const to = from + match[0].length;
+    if (match[2] !== undefined) {
+      raw.push([from, from + 2 + match[1].length + 1]);
+    } else {
+      raw.push([from, from + 2]);
+    }
+    raw.push([to - 2, to]);
+  }
+
   // 引用式链接定义整行；HTML 注释。这两种在阅读态都不显示为正文。
   // 注意不要把 HTML 标签和自动链接整个排除：阅读态里它们可能以文字形式可见，
   // 排掉反而会让序号少算。
@@ -290,13 +339,15 @@ function findVisibleOccurrence(
   doc: string,
   text: string,
   occurrence: number,
+  startOffset = 0,
 ): number {
   const hidden = hiddenRanges(doc);
   const isHidden = (index: number) =>
-    hidden.some(([from, to]) => index >= from && index < to);
+    hidden.some(([from, to]) => index < to && index + text.length > from);
 
+  const start = Math.max(0, Math.min(startOffset, doc.length));
   let visible = -1;
-  for (let cursor = 0; cursor <= doc.length; cursor += 1) {
+  for (let cursor = start; cursor <= doc.length; cursor += 1) {
     const index = doc.indexOf(text, cursor);
     if (index < 0) return -1;
     cursor = index + text.length - 1;

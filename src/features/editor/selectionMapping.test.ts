@@ -8,6 +8,7 @@ import {
   replaceSelectionWithLink,
   selectTextInActiveEditor,
   setActiveEditor,
+  stripLeadingTitleWithOffset,
 } from "./editorBridge";
 
 function fakeEditor(doc: string) {
@@ -125,6 +126,87 @@ describe("selection mapping", () => {
     } finally {
       setActiveEditor(null);
     }
+  });
+
+  it("does not count the hidden target of an aliased wiki link as visible", () => {
+    // 回归（2026-11-06 复测 P1）：阅读态显示为「alias / recursion first / …」，
+    // 第二处可见 recursion 是 second，不能被别名语法里隐藏的目标挤到 first。
+    const original =
+      "[[recursion|alias]]\n\nrecursion first\nrecursion second\nrecursion third";
+    const editor = fakeEditor(original);
+
+    setActiveEditor(editor.view);
+    try {
+      expect(locateTextInActiveEditor("recursion", 1)).toEqual({ ok: true });
+      const selection = getEditorSelection();
+      expect(selection?.from).toBe(original.indexOf("recursion second"));
+
+      expect(replaceSelectionWithLink(selection!, "recursion")).toEqual({ ok: true });
+      const after = editor.doc();
+      expect(after).toContain("recursion first\n[[recursion]] second");
+      expect(after.startsWith("[[recursion|alias]]")).toBe(true);
+    } finally {
+      setActiveEditor(null);
+    }
+  });
+
+  it("counts the visible text of a plain wiki link, but not its brackets", () => {
+    // [[recursion]] 在阅读态显示为 recursion，序号 0 就是它本身。
+    const original = "[[recursion]] intro\nrecursion body";
+    const editor = fakeEditor(original);
+
+    setActiveEditor(editor.view);
+    try {
+      expect(selectTextInActiveEditor("recursion", 1)).toBe(true);
+      expect(getEditorSelection()?.from).toBe(original.indexOf("recursion body"));
+
+      expect(selectTextInActiveEditor("recursion", 0)).toBe(true);
+      expect(getEditorSelection()?.from).toBe(2);
+    } finally {
+      setActiveEditor(null);
+    }
+  });
+
+  it("counts aliased wiki syntax inside inline code as visible and refuses linking it", () => {
+    const original = "`[[recursion|alias]]`\n\nrecursion body";
+    const editor = fakeEditor(original);
+
+    setActiveEditor(editor.view);
+    try {
+      const refused = locateTextInActiveEditor("recursion", 0);
+      expect(refused.ok).toBe(false);
+      if (!refused.ok) expect(refused.reason).toContain("代码");
+
+      expect(locateTextInActiveEditor("recursion", 1)).toEqual({ ok: true });
+      expect(getEditorSelection()?.from).toBe(original.indexOf("recursion body"));
+    } finally {
+      setActiveEditor(null);
+    }
+  });
+
+  it("aligns reading-mode occurrences when a leading H1 title is stripped", () => {
+    const original = "# recursion\n\nrecursion first\nrecursion second";
+    const stripped = stripLeadingTitleWithOffset(original, "recursion");
+    expect(stripped.content).toBe("recursion first\nrecursion second");
+    expect(stripped.offset).toBe(original.indexOf("recursion first"));
+
+    const editor = fakeEditor(original);
+    setActiveEditor(editor.view);
+    try {
+      // 正文区里第一处 recursion（occurrence=0）应定位到 recursion first，而不是被剥掉的 # recursion。
+      expect(locateTextInActiveEditor("recursion", 0, stripped.offset)).toEqual({
+        ok: true,
+      });
+      expect(getEditorSelection()?.from).toBe(original.indexOf("recursion first"));
+    } finally {
+      setActiveEditor(null);
+    }
+  });
+
+  it("keeps offset at 0 when content does not begin with a matching H1 title", () => {
+    const original = "recursion first\nrecursion second";
+    const stripped = stripLeadingTitleWithOffset(original, "recursion");
+    expect(stripped).toEqual({ content: original, offset: 0 });
   });
 
   it("refuses a selection that spans lines instead of guessing", () => {

@@ -16,6 +16,7 @@ function cleanSnippet(raw: string): string {
   return raw
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/~~~[\s\S]*?~~~/g, " ")
+    .replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, "$1")
     .replace(/\[\[([^\]]+)\]\]/g, "$1")
     .replace(/\[\[|\]\]/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
@@ -54,15 +55,18 @@ function snippetAround(content: string, index: number, length: number): string {
 export function getBacklinks(target: Note, notes: Note[]): BacklinkGroups {
   const references: Backlink[] = [];
   const mentions: Backlink[] = [];
-  const title = target.title;
+  const title = target.title.trim();
   const lowerTitle = title.toLowerCase();
+  if (!lowerTitle) return { references: [], mentions: [] };
 
   for (const note of notes) {
     if (note.id === target.id) continue;
 
     const masked = maskFencedBlocks(note.content);
     const links = extractWikiLinks(note.content);
-    const reference = links.find((link) => link.target === title);
+    const reference = links.find(
+      (link) => link.target.toLowerCase() === lowerTitle,
+    );
     if (reference) {
       references.push({
         note,

@@ -71,6 +71,7 @@ type Stage =
   | "error"
   | "saving"
   | "created-no-link"
+  | "source-save-failed"
   | "link-error";
 
 function newRequestId(): string {
@@ -267,7 +268,8 @@ export function CreateLinkNoteDialog() {
     ui.showToast("已进入编辑态，选中一段文字后再创建双链笔记。");
   }
 
-  function insertExistingLink(existing: Note): void {
+  async function insertExistingLink(existing: Note): Promise<void> {
+    if (writingRef.current) return;
     if (!selection) {
       setLinkError("原选区已经失效，没有插入链接。");
       setStage("link-error");
@@ -285,12 +287,27 @@ export function CreateLinkNoteDialog() {
       setStage("link-error");
       return;
     }
-    if (sourceNoteId) void useNotesStore.getState().saveNote(sourceNoteId);
-    const ui = useUiStore.getState();
-    ui.closeLinkNote();
-    ui.setMode("edit");
-    ui.showToast(`已链接到已有笔记「${existing.title}」`, "success");
-    setStage("form");
+    writingRef.current = true;
+    try {
+      const sourceSaved = sourceNoteId
+        ? await useNotesStore.getState().saveNote(sourceNoteId)
+        : true;
+      const ui = useUiStore.getState();
+      ui.closeLinkNote();
+      ui.setMode("edit");
+      if (sourceSaved) {
+        ui.showToast(`已链接到已有笔记「${existing.title}」`, "success");
+      } else {
+        const reason = useNotesStore.getState().saveError ?? "写入失败";
+        ui.showToast(
+          `已插入「${existing.title}」的双链，但来源笔记保存失败（${reason}），修改保留在编辑器里。`,
+          "error",
+        );
+      }
+      setStage("form");
+    } finally {
+      writingRef.current = false;
+    }
   }
 
   async function startGeneration(): Promise<void> {
@@ -446,7 +463,19 @@ export function CreateLinkNoteDialog() {
         return;
       }
 
-      if (sourceNoteId) void useNotesStore.getState().saveNote(sourceNoteId);
+      const sourceSaved = sourceNoteId
+        ? await useNotesStore.getState().saveNote(sourceNoteId)
+        : true;
+      if (!sourceSaved) {
+        const reason = useNotesStore.getState().saveError ?? "写入失败";
+        setCreatedNote(note);
+        setWriteError(
+          `新笔记已创建为「${note.filePath}」，编辑器中已插入双链，但来源笔记保存失败（${reason}）。修改保留在编辑器里，可以重试保存。`,
+        );
+        setStage("source-save-failed");
+        return;
+      }
+
       const ui = useUiStore.getState();
       ui.closeLinkNote();
       ui.setMode("edit");
@@ -465,6 +494,30 @@ export function CreateLinkNoteDialog() {
       );
       setWriteError(failure.message);
       setStage("preview");
+    } finally {
+      writingRef.current = false;
+    }
+  }
+
+  async function retrySaveSource(): Promise<void> {
+    if (writingRef.current || !sourceNoteId || !createdNote) return;
+    writingRef.current = true;
+    setStage("saving");
+    try {
+      const saved = await useNotesStore.getState().saveNote(sourceNoteId);
+      if (saved) {
+        const title = createdNote.title;
+        closeDialog();
+        const ui = useUiStore.getState();
+        ui.setMode("edit");
+        ui.showToast(`来源笔记已保存，双链「${title}」已生效。`, "success");
+      } else {
+        const reason = useNotesStore.getState().saveError ?? "写入失败";
+        setWriteError(
+          `新笔记已创建为「${createdNote.filePath}」，编辑器中已插入双链，但来源笔记仍未保存成功（${reason}）。修改保留在编辑器里。`,
+        );
+        setStage("source-save-failed");
+      }
     } finally {
       writingRef.current = false;
     }
@@ -633,7 +686,7 @@ export function CreateLinkNoteDialog() {
               <Button
                 variant="primary"
                 icon={<Link2 size={13} />}
-                onClick={() => insertExistingLink(existingNote)}
+                onClick={() => void insertExistingLink(existingNote)}
               >
                 复用已有
               </Button>
@@ -684,7 +737,7 @@ export function CreateLinkNoteDialog() {
               <Button
                 variant="primary"
                 icon={<Link2 size={13} />}
-                onClick={() => insertExistingLink(existingNote)}
+                onClick={() => void insertExistingLink(existingNote)}
               >
                 插入已有链接
               </Button>
@@ -945,6 +998,45 @@ export function CreateLinkNoteDialog() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="primary" onClick={openCreatedNote}>
+                打开新笔记
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  closeDialog();
+                  useUiStore.getState().setMode("edit");
+                }}
+              >
+                留在原笔记
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        {stage === "source-save-failed" && createdNote ? (
+          <div className="grid gap-4 py-4">
+            <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+              <AlertTriangle
+                size={16}
+                className="mt-0.5 shrink-0 text-amber-700 dark:text-amber-300"
+              />
+              <div>
+                <h3 className="text-[13px] font-semibold text-ink">
+                  新笔记已创建，但来源笔记保存失败
+                </h3>
+                <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
+                  {writeError ?? "来源笔记未能落盘，修改仍保留在编辑器里。"}
+                </p>
+                <p className="mt-1 break-all text-[10.5px] text-faint">
+                  {createdNote.filePath}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="primary" onClick={() => void retrySaveSource()}>
+                重试保存来源笔记
+              </Button>
+              <Button variant="ghost" onClick={openCreatedNote}>
                 打开新笔记
               </Button>
               <Button
