@@ -112,8 +112,8 @@
     reading: {
       title: "Wikloom — 编辑器与阅读态 · 阅读排版与反链抽屉",
       kbd: "<kbd>Ctrl</kbd> <kbd>E</kbd> 切换编辑",
-      lightSrc: "./assets/screen-reading-light.png",
-      darkSrc: "./assets/screen-reading-dark.png",
+      lightSrc: "./assets/screen-reading-light.webp",
+      darkSrc: "./assets/screen-reading-dark.webp",
       alt: "Wikloom 桌面端阅读态与右侧反向链接抽屉界面",
       caption:
         "默认阅读态专注排版与跳转，右侧反链抽屉同时聚合显式「引用」与正文「提及」，三栏宽度均可自由拖宽并自动记忆。",
@@ -121,8 +121,8 @@
     link: {
       title: "Wikloom — 创建双链笔记 · AI 预览与原子落盘",
       kbd: "右键选词 → 建链笔记",
-      lightSrc: "./assets/screen-link-preview.png",
-      darkSrc: "./assets/screen-link-preview.png",
+      lightSrc: "./assets/screen-link-preview.webp",
+      darkSrc: "./assets/screen-link-preview.webp",
       alt: "Wikloom 选词建链对话框预览 Claude Code 生成的调用栈笔记",
       caption:
         "选中正文词句即可调用 24 套学习模式生成笔记，落盘前先预览标题、标签与正文开头，确认后自动替换为 [[双链]]。",
@@ -130,8 +130,8 @@
     editing: {
       title: "Wikloom — CodeMirror 6 编辑态 · 实时高亮与自动保存",
       kbd: "<kbd>Ctrl</kbd> <kbd>S</kbd> 原子保存",
-      lightSrc: "./assets/screen-editing-light.png",
-      darkSrc: "./assets/screen-editing-light.png",
+      lightSrc: "./assets/screen-editing-light.webp",
+      darkSrc: "./assets/screen-editing-light.webp",
       alt: "Wikloom CodeMirror 6 Markdown 编辑态界面",
       caption:
         "基于 CodeMirror 6 的源码编辑态，支持 Markdown 高亮、800ms 自动保存、事务级撤销与窄宽顶栏自适应。",
@@ -139,8 +139,8 @@
     graph: {
       title: "Wikloom — 全库关系图 · 邻居高亮与增量摆位",
       kbd: "悬浮高亮 · 点击打开",
-      lightSrc: "./assets/screen-graph-light.png",
-      darkSrc: "./assets/screen-graph-dark.png",
+      lightSrc: "./assets/screen-graph-light.webp",
+      darkSrc: "./assets/screen-graph-dark.webp",
       alt: "Wikloom 全库关系图页面展示笔记节点与双向链接脉络",
       caption:
         "独立全宽路由与按需懒加载，直接从内存索引推导节点与有向边；悬停高亮直接邻居，新增节点按邻居位置增量摆位不漂移。",
@@ -148,8 +148,8 @@
     clipper: {
       title: "Wikloom — 应用内网页剪藏 · 正文抽取与编码识别",
       kbd: "Rust 安全抓取",
-      lightSrc: "./assets/screen-clipper.png",
-      darkSrc: "./assets/screen-clipper.png",
+      lightSrc: "./assets/screen-clipper.webp",
+      darkSrc: "./assets/screen-clipper.webp",
       alt: "Wikloom 应用内网页剪藏抽取正文预览界面",
       caption:
         "贴入文章链接即可由 Rust 后端完成安全抓取（防 SSRF / 自动解码 GBK），Defuddle 抽正文并预览后写入本地知识库。",

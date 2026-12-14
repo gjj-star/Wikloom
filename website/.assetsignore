@@ -1,0 +1,5 @@
+# 不将本地说明文件与配置文件上传到公开静态站点
+README.md
+.assetsignore
+.DS_Store
+Thumbs.db
