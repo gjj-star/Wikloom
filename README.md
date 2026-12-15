@@ -61,7 +61,7 @@ src-tauri/        Tauri 2 壳、fs/dialog 插件、capabilities
 - 写入走 M2 的 frontmatter 与原子写链路；托管字段由 Wikloom 生成，生成结果里的 `status` 等未知字段保留
 - 内联动作：编辑器选区 → 9 个插件动作 → 按插件行为插入到选区下方或替换选区
 - 自定义模式：新增 / 编辑 / 删除，存本地设置；ID 按插件规则从名称推导，不写入 Markdown
-- 入口：命令面板「整篇生成（实验）」「内联 AI 动作」「自定义模式」；侧栏不再放生成按钮
+- 入口：侧栏「AI 生成笔记」、命令面板「AI 生成知识笔记…」「选词创建双链笔记…」「AI 快捷改写与增强…」「整篇笔记生成复习题 / 主动回忆…」「管理自定义 AI 模式…」、阅读与编辑态右键一级子菜单「AI 快捷动作 ▸」；支持 22 种分类图标模式、多模式融合、9 宫格中文图标快捷改写（预览后写入）与原生 Obsidian Callout 折叠答案渲染
 
 ## M3.5 选词建链
 
@@ -86,7 +86,7 @@ src-tauri/        Tauri 2 壳、fs/dialog 插件、capabilities
 
 ## 验收与测试
 
-- `pnpm test`（vitest：16 文件、103 项，含保存失败草稿、选区映射、Wiki 链接/反链、搜索、图谱增量摆位、三栏可调宽与 AI 解析等回归）
+- `pnpm test`（vitest：16 文件、108 项，含保存失败草稿、选区映射、Wiki 链接/反链、搜索、图谱增量摆位、三栏可调宽与 AI 模式分类/融合/上下文窗口等回归）
 - `pnpm exec tsc --noEmit`
 - `pnpm build`
 - 三栏可调宽浏览器证据（可重跑）：`pnpm build && pnpm exec vite preview --port 4173 --strictPort`，另开终端分别跑 `node audit/layout-l2/browser-evidence.mjs` 与 `node audit/layout-l3/browser-evidence.mjs`；截图写到 `screenshots/layout-l2/`、`screenshots/layout-l3/`。

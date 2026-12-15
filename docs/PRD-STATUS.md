@@ -1,15 +1,15 @@
-﻿# PRD 对照状态清单：PRD v1.1 → Wikloom v0.5.0
+﻿# PRD 对照状态清单：PRD v1.1 → Wikloom v0.6.0
 
-更新：v0.5.0+（图谱 v2.0 与三栏可调宽 L1–L3 交付；`v0.5.0` tag 已打，另含 2026-11-06 复测缺陷修复）
+更新：v0.6.0（三栏可调宽 L1–L4 交付、2026-11-06 复测缺陷修复、AI 学习工作流全面重构、Obsidian Callout 渲染、图谱中文避让与独立产品官网）
 
 | 项 | 值 |
 | --- | --- |
 | 对照 PRD | 《个人知识 Wiki 产品需求文档》v1.1，2026-10-14，589 行 / 54,969 字节（仓库外本地 PRD 文件，不入库） |
-| 代码版本 | v0.5.0（`package.json:4`、`src/features/settings/SettingsPage.tsx:269`；`v0.5.0` tag 已打；本清单仍以 v1.1 的 37 条需求为分母，图谱与三栏可调宽见文末说明） |
+| 代码版本 | v0.6.0（`package.json:4`、`src/features/settings/SettingsPage.tsx:269`、`src-tauri/Cargo.toml:3`、`src-tauri/tauri.conf.json:4`；本清单仍以 v1.1 的 37 条需求为分母，图谱与三栏可调宽见文末说明） |
 | 审计快照 | commit `7339ee2`（v0.4.1 文档 HEAD）。2026-10-27 外部审计按 v1.1 验收原文复跑，重判 FR01/AC01/AC05/§7.1/FR12 五行，报告见 `audit/2026-10-27/PRD-AUDIT-2026-10-27.md`；2026-11-06 复测记录见 `audit/2026-11-06/RETEST.md` |
-| 生成日期 | 2026-10-20（v0.4.0 基线）；2026-10-26 按 v0.4.1 增量更新；2026-10-28 按外部审计修订；2026-12-14 同步 2026-11-06 复测修复与 L3 交付 |
+| 生成日期 | 2026-10-20（v0.4.0 基线）；2026-10-26 按 v0.4.1 增量更新；2026-10-28 按外部审计修订；2026-12-15 同步 v0.6.0（复测修复、L3/L4 交付与 AI 学习体验重构） |
 | 判定方法 | 「已实现」= 当前代码中存在可指认的实现路径（文件:行），且至少一条可执行或可查看的验证（vitest 用例 / `screenshots/` 截图 / 真机日志）；只有界面占位、只有数据结构、或依赖未实现前置的，一律不计为已实现。 |
-| 证据口径 | 路径相对仓库根；需求行按对应基线核对。当前已复跑 `pnpm test`（16 文件、103 项通过，含审计回归、Wiki 别名选区、图谱增量摆位、反链/搜索单测与三栏可调宽 L1–L3 用例）、`pnpm build`、`cargo test --locked`（5 通过）、`pnpm tauri build --debug --no-bundle` 与 `pnpm tauri build --no-bundle`（release）。审计复现脚本保留在 `audit/2026-10-27/` 与 `audit/2026-11-06/`，不进入常规测试。浏览器冒烟与真机证据在 `screenshots/audit-2026-10-28/`、`audit/2026-10-28/`；图谱证据在 `screenshots/graph/`、`audit/graph-s7/`；三栏可调宽 L2/L3 浏览器与 Tauri WebView2 真机证据在 `screenshots/layout-l2/`、`screenshots/layout-l3/`、`audit/layout-l2/`、`audit/layout-l3/`。 |
+| 证据口径 | 路径相对仓库根；需求行按对应基线核对。当前已复跑 `pnpm test`（16 文件、108 项通过，含审计回归、Wiki 别名选区、图谱增量摆位、反链/搜索、三栏可调宽 L1–L3 与 AI 模式分类/融合/上下文窗口用例）、`pnpm build`、`cargo test --locked`（5 通过）、`pnpm tauri build --debug --no-bundle` 与 `pnpm tauri build --no-bundle`（release）。审计复现脚本保留在 `audit/2026-10-27/` 与 `audit/2026-11-06/`，不进入常规测试。浏览器冒烟与真机证据在 `screenshots/audit-2026-10-28/`、`audit/2026-10-28/`；图谱证据在 `screenshots/graph/`、`audit/graph-s7/`；三栏可调宽 L2/L3 浏览器与 Tauri WebView2 真机证据在 `screenshots/layout-l2/`、`screenshots/layout-l3/`、`audit/layout-l2/`、`audit/layout-l3/`。 |
 
 状态取值：`已实现` / `部分实现` / `未实现` / `已废止`（被 v0.4.0 方向取代）/ `未核`（证据不足，不猜）；决策项另用 `已收敛`（已由实现确定，不再待决）。
 
